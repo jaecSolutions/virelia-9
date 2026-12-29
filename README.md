@@ -2,6 +2,8 @@
 
 Jeu de survie en première personne, jouable dans le navigateur. On traverse une vallée brumeuse pendant que la nuit tombe, sans arme mortelle, au milieu de dinosaures qui chassent au son et à la vue.
 
+**Jouer : https://virelia9.jaec.ca**
+
 Ce dépôt contient le prototype de la première zone, **Fog Valley**.
 
 - **Un pistolet de détresse** : près d'un prédateur, la fusée le fait fuir. Loin de soi, elle l'attire et fait diversion.
@@ -51,9 +53,15 @@ Le jeu ne se joue pas au doigt, mais le codex se consulte sur un écran tactile.
 
 Le bruit suit une règle simple : un son perd 6 dB chaque fois que la distance double, et un raptor l'entend au-dessus de 40 dB. Avancer accroupi porte donc à 2 m, marcher à 8 m, courir à 32 m et tirer à 560 m.
 
+## Mise en ligne
+
+Le site est servi par le Worker Cloudflare `virelia-9`, relié à ce dépôt : un push sur `main` le met à jour tout seul. La configuration est dans `wrangler.jsonc`.
+
+Seuls `index.html`, `js/` et `betes/` sont publiés. Pour ajouter un dossier au site, l'ajouter à la commande de copie dans ce fichier.
+
 ## Sauvegarde
 
-Le codex et les réglages restent dans le navigateur (`localStorage`). Ils ne passent pas d'un appareil à l'autre. Le point de reprise d'une partie est perdu quand on ferme la page.
+Le codex et les réglages restent dans le navigateur (`localStorage`). Ils ne passent pas d'un appareil à l'autre, et ceux de la version de Claude ne suivent pas sur le site. Le point de reprise d'une partie est perdu quand on ferme la page.
 
 ## Le code
 
