@@ -48,7 +48,7 @@ export function peau(m, { det, rep = [1, 1], loin = false } = {}) {
     if (!loin) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', C.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale; { float pr=smoothstep(8.,1.6,length(vViewPosition)); mapN.xy+=(texture2D(tDet,vNormalMapUv*uDet).xy-.5)*1.1*pr; }'))
       .replace('#include <lights_physical_fragment>', '{ vec2 q=vNormalMapUv*uDet; mouille=smoothstep(.34,.66,bn(vec3(q*vec2(.55,.32),3.))*.62+bn(vec3(q*vec2(2.3,1.3),7.))*.38); } roughnessFactor=mix(.86,.40,mouille); diffuseColor.rgb*=mix(1.05,.80,mouille);\n#include <lights_physical_fragment>');
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
-      { vec3 Vw=normalize(vPB-cameraPosition),Nw=normalize(normal*mat3(viewMatrix)),R=reflect(Vw,Nw); float fr=pow(1.-max(dot(Nw,-Vw),0.),4.); outgoingLight+=(coulBrume(R)+halo(vPB,R,18.)*.35)*(.012+.36*fr)*(.35+.65*mouille)*mix(.10,1.,smoothstep(-.35,.30,R.y));
+      { vec3 Vw=normalize(vPB-cameraPosition),Nw=normalize(normal*mat3(viewMatrix)),R=reflect(Vw,Nw); float fr=pow(clamp(1.-dot(Nw,-Vw),0.,1.),4.); outgoingLight+=(coulBrume(R)+halo(vPB,R,18.)*.35)*(.012+.36*fr)*(.35+.65*mouille)*mix(.10,1.,smoothstep(-.35,.30,R.y));
         if(uScan.w>0.){ float q=length(vPB.xz-uScan.xy); if(q<uScan.z){ float y=vPB.y-uScanY.x; outgoingLight+=vec3(.30,1.,.86)*uScan.w*(exp(-abs(y)*uScanY.y)*.85+(y<0.?.055+.05*step(.5,fract(vPB.y*uScanY.y*.55)):0.)); } } }
       #include <opaque_fragment>`);
   });
