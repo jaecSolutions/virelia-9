@@ -1,15 +1,71 @@
-<!doctype html><meta charset=utf-8><style>body{margin:0;background:#8a9090}canvas{display:block}</style>
+<!doctype html><meta charset="utf-8" /><style>
+  body {
+    margin: 0;
+    background: #8a9090;
+  }
+  canvas {
+    display: block;
+  }
+</style>
 <script type="module">
-import * as THREE from '/js/three.js'; import { chargeBete, Bete } from '/js/betes.js';
-const Q=new URLSearchParams(location.search), W=+(Q.get('w')||1500),H=+(Q.get('h')||900), J=JSON.parse(Q.get('v')), nx=+(Q.get('nx')||2);
-const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(W,H); r.toneMapping=THREE.ACESFilmicToneMapping; r.toneMappingExposure=1.15; document.body.append(r.domElement); r.setScissorTest(true);
-const s=new THREE.Scene(); s.background=new THREE.Color(0x9aa3a3); s.add(new THREE.HemisphereLight(0xdfe8ee,0x4a4236,1.7)); const l=new THREE.DirectionalLight(0xfff0dd,3.0); l.position.set(3,6,4); s.add(l); const l2=new THREE.DirectionalLight(0x99bbff,.8); l2.position.set(-4,2,-5); s.add(l2);
-const sol=new THREE.Mesh(new THREE.PlaneGeometry(200,200).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x77756a,roughness:1})); s.add(sol);
-try{
-const cache={}; const ny=Math.ceil(J.length/nx);
-for(let i=0;i<J.length;i++){ const v=J[i]; cache[v.b]??=await chargeBete(v.b,'/betes/'); const b=new Bete(cache[v.b],v.opt||{}); if(v.fil) b.pres.material=new THREE.MeshStandardMaterial({color:0x999080,wireframe:true}); b.niveau(!!v.loin); s.add(b.objet); sol.visible=v.sol!==false;
- const N=v.n??60; for(let k=0;k<N;k++) b[v.anim||'bipede'](1/30,v.e||{v:0}); if(v.ph!=null){ b.phase=v.ph; b[v.anim||'bipede'](0.0001,v.e||{v:0}); }
- const x=i%nx,y=ny-1-Math.floor(i/nx),w=W/nx,h=H/ny,c=new THREE.PerspectiveCamera(v.fov||30,w/h,.01,300); c.position.set(...v.c); c.lookAt(...v.t); r.setViewport(x*w,y*h,w,h); r.setScissor(x*w,y*h,w,h); r.render(s,c); s.remove(b.objet); }
-}catch(e){ console.error(e.stack||e); }
-window.pret=true;
+  import * as THREE from '/js/three.js';
+  import { chargeBete, Bete } from '/js/betes.js';
+  const Q = new URLSearchParams(location.search),
+    W = +(Q.get('w') || 1500),
+    H = +(Q.get('h') || 900),
+    J = JSON.parse(Q.get('v')),
+    nx = +(Q.get('nx') || 2);
+  const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  r.setSize(W, H);
+  r.toneMapping = THREE.ACESFilmicToneMapping;
+  r.toneMappingExposure = 1.15;
+  document.body.append(r.domElement);
+  r.setScissorTest(true);
+  const s = new THREE.Scene();
+  s.background = new THREE.Color(0x9aa3a3);
+  s.add(new THREE.HemisphereLight(0xdfe8ee, 0x4a4236, 1.7));
+  const l = new THREE.DirectionalLight(0xfff0dd, 3.0);
+  l.position.set(3, 6, 4);
+  s.add(l);
+  const l2 = new THREE.DirectionalLight(0x99bbff, 0.8);
+  l2.position.set(-4, 2, -5);
+  s.add(l2);
+  const sol = new THREE.Mesh(
+    new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: 0x77756a, roughness: 1 }),
+  );
+  s.add(sol);
+  try {
+    const cache = {};
+    const ny = Math.ceil(J.length / nx);
+    for (let i = 0; i < J.length; i++) {
+      const v = J[i];
+      cache[v.b] ??= await chargeBete(v.b, '/betes/');
+      const b = new Bete(cache[v.b], v.opt || {});
+      if (v.fil) b.pres.material = new THREE.MeshStandardMaterial({ color: 0x999080, wireframe: true });
+      b.niveau(!!v.loin);
+      s.add(b.objet);
+      sol.visible = v.sol !== false;
+      const N = v.n ?? 60;
+      for (let k = 0; k < N; k++) b[v.anim || 'bipede'](1 / 30, v.e || { v: 0 });
+      if (v.ph != null) {
+        b.phase = v.ph;
+        b[v.anim || 'bipede'](0.0001, v.e || { v: 0 });
+      }
+      const x = i % nx,
+        y = ny - 1 - Math.floor(i / nx),
+        w = W / nx,
+        h = H / ny,
+        c = new THREE.PerspectiveCamera(v.fov || 30, w / h, 0.01, 300);
+      c.position.set(...v.c);
+      c.lookAt(...v.t);
+      r.setViewport(x * w, y * h, w, h);
+      r.setScissor(x * w, y * h, w, h);
+      r.render(s, c);
+      s.remove(b.objet);
+    }
+  } catch (e) {
+    console.error(e.stack || e);
+  }
+  window.pret = true;
 </script>

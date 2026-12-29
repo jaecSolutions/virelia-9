@@ -1,167 +1,1024 @@
 """Anatomie des théropodes : un même bâti, cinq animaux."""
-import numpy as np, math
-from sculpt import *
-R=math.radians; A3=lambda *v:np.array(v,float)
+
+import math
+
+import numpy as np
+
+from sculpt import Loft
+
+R = math.radians
+A3 = lambda *v: np.array(v, float)
+
 
 class Tete:
-    def __init__(s,O,pente,charn,ouv): s.O=np.array(O,float); s.t=R(pente); s.c=charn; s.j=R(-ouv)
-    def H(s,a,b,z=0.): return [s.O[0]+a*math.cos(s.t)-b*math.sin(s.t), s.O[1]+a*math.sin(s.t)+b*math.cos(s.t), z]
-    def J(s,a,b,z=0.): return s.H(s.c[0]+a*math.cos(s.j)-b*math.sin(s.j), s.c[1]+a*math.sin(s.j)+b*math.cos(s.j), z)
-    def inv(s,P):
-        d=np.asarray(P)[:,:2]-s.O; return d[:,0]*math.cos(s.t)+d[:,1]*math.sin(s.t), -d[:,0]*math.sin(s.t)+d[:,1]*math.cos(s.t)
+    def __init__(s, O, pente, charn, ouv):
+        s.O = np.array(O, float)
+        s.t = R(pente)
+        s.c = charn
+        s.j = R(-ouv)
 
-def chaine(P,Q,tab,L): return [list(P+(Q-P)*t)+[w*L,u*L,d*L] for t,w,u,d in tab]
-T_C=[(0,.19,.40,.44),(.25,.235,.41,.45),(.52,.225,.34,.37),(.80,.175,.235,.255),(1,.125,.155,.17)]
-T_J=[(-.01,.088,.098,.11),(.16,.105,.094,.175),(.40,.092,.080,.160),(.68,.063,.060,.094),(.90,.049,.050,.060),(1,.055,.058,.064)]
-def patte(h,k,a,b,e=(1,1,1),kb=.21):
-    h,k,a,b=map(lambda q:np.array(q,float),(h,k,a,b)); Lt,Ls,Lm=np.linalg.norm(k-h),np.linalg.norm(a-k),np.linalg.norm(b-a); h0=h+(h-k)*.14+A3(0,.02*Lt,-.06*Lt)
-    m=lambda T,x:[(t,w*x,u*x,d*x) for t,w,u,d in T]
-    c=chaine(h0,k,m(T_C,e[0]),Lt)
-    j=chaine(k,a,m(T_J,e[1]),Ls)
-    q=chaine(a,b,m([(-.01,.086,.088,.105),(.28,.068,.072,.084),(.68,.070,.066,.076),(1,.105,.088,.088)],e[2]),Lm)
-    return [Loft(c,n=18,k=kb*Lt,nom='cuisse',chaine='patte'),Loft(j,n=20,k=.06*Ls,nom='jambe',chaine='patte'),Loft(q,n=14,k=.07*Lm,nom='meta',chaine='patte')]
-def doigt(P,r,k,nom,ch,n=9):
-    return Loft([list(p)+[a,a*1.06,a*1.18] for p,a in zip(P,r)],n=n,k=k,nom=nom,chaine=ch)
+    def H(s, a, b, z=0.0):
+        return [s.O[0] + a * math.cos(s.t) - b * math.sin(s.t), s.O[1] + a * math.sin(s.t) + b * math.cos(s.t), z]
 
-def anatomie(E,T,L,pts,tab_c,tab_j):
+    def J(s, a, b, z=0.0):
+        return s.H(s.c[0] + a * math.cos(s.j) - b * math.sin(s.j), s.c[1] + a * math.sin(s.j) + b * math.cos(s.j), z)
+
+    def inv(s, P):
+        d = np.asarray(P)[:, :2] - s.O
+        return d[:, 0] * math.cos(s.t) + d[:, 1] * math.sin(s.t), -d[:, 0] * math.sin(s.t) + d[:, 1] * math.cos(s.t)
+
+
+def chaine(P, Q, tab, L):
+    return [list(P + (Q - P) * t) + [w * L, u * L, d * L] for t, w, u, d in tab]
+
+
+T_C = [
+    (0, 0.19, 0.40, 0.44),
+    (0.25, 0.235, 0.41, 0.45),
+    (0.52, 0.225, 0.34, 0.37),
+    (0.80, 0.175, 0.235, 0.255),
+    (1, 0.125, 0.155, 0.17),
+]
+T_J = [
+    (-0.01, 0.088, 0.098, 0.11),
+    (0.16, 0.105, 0.094, 0.175),
+    (0.40, 0.092, 0.080, 0.160),
+    (0.68, 0.063, 0.060, 0.094),
+    (0.90, 0.049, 0.050, 0.060),
+    (1, 0.055, 0.058, 0.064),
+]
+
+
+def patte(h, k, a, b, e=(1, 1, 1), kb=0.21):
+    h, k, a, b = map(lambda q: np.array(q, float), (h, k, a, b))
+    Lt, Ls, Lm = np.linalg.norm(k - h), np.linalg.norm(a - k), np.linalg.norm(b - a)
+    h0 = h + (h - k) * 0.14 + A3(0, 0.02 * Lt, -0.06 * Lt)
+    m = lambda T, x: [(t, w * x, u * x, d * x) for t, w, u, d in T]
+    c = chaine(h0, k, m(T_C, e[0]), Lt)
+    j = chaine(k, a, m(T_J, e[1]), Ls)
+    q = chaine(
+        a,
+        b,
+        m(
+            [
+                (-0.01, 0.086, 0.088, 0.105),
+                (0.28, 0.068, 0.072, 0.084),
+                (0.68, 0.070, 0.066, 0.076),
+                (1, 0.105, 0.088, 0.088),
+            ],
+            e[2],
+        ),
+        Lm,
+    )
+    return [
+        Loft(c, n=18, k=kb * Lt, nom='cuisse', chaine='patte'),
+        Loft(j, n=20, k=0.06 * Ls, nom='jambe', chaine='patte'),
+        Loft(q, n=14, k=0.07 * Lm, nom='meta', chaine='patte'),
+    ]
+
+
+def doigt(P, r, k, nom, ch, n=9):
+    return Loft([list(p) + [a, a * 1.06, a * 1.18] for p, a in zip(P, r)], n=n, k=k, nom=nom, chaine=ch)
+
+
+def anatomie(E, T, L, pts, tab_c, tab_j):
     """Ce qui fait qu'un animal a l'air vivant : cordes du cou, omoplates, côtes, hanches, cuisses, mollets, lèvres et creux du crâne."""
-    h,k,a,b,s_=pts; g=E['g']; ax=L[0]; S,N,Bi=ax.S,ax.N,ax.B; n=len(S); fr=lambda x: float(np.interp(x,S[:,0],np.arange(n))); fo=E.get('muscle',1.)
-    def sur(i,v,lat):
-        i=min(max(i,0.),n-1.001); j=int(i); t=i-j; q=S[j]*(1-t)+S[j+1]*t; nn=N[j]*(1-t)+N[j+1]*t; bb=Bi[j]*(1-t)+Bi[j+1]*t; return q[:3]+nn*v*(q[4] if v>0 else q[5])+bb*lat*q[3], q
-    def corde(i0,i1,v0,v1,l0,l1,r,kk,m=9,bouts=.55,ch='axe'):
-        P=[]
-        for t in np.linspace(0,1,m):
-            v=v0+(v1-v0)*t; p,q=sur(i0+(i1-i0)*t,v,l0+(l1-l0)*t); rr=min(q[3],q[4] if v>0 else q[5])*r*(bouts+(1-bouts)*math.sin(math.pi*t)); P.append([*p,rr,rr,rr])
-        L.append(Loft(P,n=3*m,k=kk,nom='muscle',chaine=ch))
-    ish=fr(s_[0]); ihp=fr(h[0]); fin=n-1.; Lt=np.linalg.norm(k-h); Ls=np.linalg.norm(a-k); base=ish+(fin-ish)*.12
+    h, k, a, b, s_ = pts
+    g = E['g']
+    ax = L[0]
+    S, N, Bi = ax.S, ax.N, ax.B
+    n = len(S)
+    fr = lambda x: float(np.interp(x, S[:, 0], np.arange(n)))
+    fo = E.get('muscle', 1.0)
+
+    def sur(i, v, lat):
+        i = min(max(i, 0.0), n - 1.001)
+        j = int(i)
+        t = i - j
+        q = S[j] * (1 - t) + S[j + 1] * t
+        nn = N[j] * (1 - t) + N[j + 1] * t
+        bb = Bi[j] * (1 - t) + Bi[j + 1] * t
+        return q[:3] + nn * v * (q[4] if v > 0 else q[5]) + bb * lat * q[3], q
+
+    def corde(i0, i1, v0, v1, l0, l1, r, kk, m=9, bouts=0.55, ch='axe'):
+        P = []
+        for t in np.linspace(0, 1, m):
+            v = v0 + (v1 - v0) * t
+            p, q = sur(i0 + (i1 - i0) * t, v, l0 + (l1 - l0) * t)
+            rr = min(q[3], q[4] if v > 0 else q[5]) * r * (bouts + (1 - bouts) * math.sin(math.pi * t))
+            P.append([*p, rr, rr, rr])
+        L.append(Loft(P, n=3 * m, k=kk, nom='muscle', chaine=ch))
+
+    ish = fr(s_[0])
+    ihp = fr(h[0])
+    fin = n - 1.0
+    Lt = np.linalg.norm(k - h)
+    Ls = np.linalg.norm(a - k)
+    base = ish + (fin - ish) * 0.12
     # cou : deux cordes de chaque côté, une paire sur la nuque
-    corde(base-2,fin-1,.42,.50,.74,.70,.36*fo,.030*g); corde(base-1,fin-1,-.34,-.30,.80,.76,.34*fo,.030*g); corde(ish-3,fin-1,.86,.80,.30,.32,.27*fo,.035*g)
+    corde(base - 2, fin - 1, 0.42, 0.50, 0.74, 0.70, 0.36 * fo, 0.030 * g)
+    corde(base - 1, fin - 1, -0.34, -0.30, 0.80, 0.76, 0.34 * fo, 0.030 * g)
+    corde(ish - 3, fin - 1, 0.86, 0.80, 0.30, 0.32, 0.27 * fo, 0.035 * g)
     # dos : muscles de part et d'autre des vertèbres, puis la crête des vertèbres
-    corde(fr(h[0]-1.6*Lt),ish+1,.84,.86,.36,.34,.26*fo,.05*g,12); corde(fr(h[0]-3.2*Lt),fin-3,.97,.97,.0,.0,.085,.03*g,16,.8)
+    corde(fr(h[0] - 1.6 * Lt), ish + 1, 0.84, 0.86, 0.36, 0.34, 0.26 * fo, 0.05 * g, 12)
+    corde(fr(h[0] - 3.2 * Lt), fin - 3, 0.97, 0.97, 0.0, 0.0, 0.085, 0.03 * g, 16, 0.8)
     # omoplate et poitrail
-    corde(ish-(ish-ihp)*.42,ish+.5,.44,-.10,.80,.92,.21*fo,.035*g,7,.6); corde(ish+1.5,ish-(ish-ihp)*.16,-.18,-.62,.90,.62,.25*fo,.04*g,6,.6)
+    corde(ish - (ish - ihp) * 0.42, ish + 0.5, 0.44, -0.10, 0.80, 0.92, 0.21 * fo, 0.035 * g, 7, 0.6)
+    corde(ish + 1.5, ish - (ish - ihp) * 0.16, -0.18, -0.62, 0.90, 0.62, 0.25 * fo, 0.04 * g, 6, 0.6)
     # côtes, inclinées vers l'arrière
     for j in range(6):
-        i0=ish-(ish-ihp)*(.20+.115*j); P=[]
-        for t in np.linspace(0,1,8):
-            th=math.radians(48-94*t); p,q=sur(i0-(ish-ihp)*.10*t,math.sin(th)*.95,math.cos(th)*.95); r=.070*min(q[3],q[5])*math.sin(math.pi*(.12+.80*t)); P.append([*p,r,r,r])
-        L.append(Loft(P,n=24,k=.060*g,nom='cote',chaine='axe'))
+        i0 = ish - (ish - ihp) * (0.20 + 0.115 * j)
+        P = []
+        for t in np.linspace(0, 1, 8):
+            th = math.radians(48 - 94 * t)
+            p, q = sur(i0 - (ish - ihp) * 0.10 * t, math.sin(th) * 0.95, math.cos(th) * 0.95)
+            r = 0.070 * min(q[3], q[5]) * math.sin(math.pi * (0.12 + 0.80 * t))
+            P.append([*p, r, r, r])
+        L.append(Loft(P, n=24, k=0.060 * g, nom='cote', chaine='axe'))
     # hanche et base de la queue
-    corde(ihp-(ish-ihp)*.34,ihp+(ish-ihp)*.42,.66,.60,.58,.56,.30*fo,.05*g,8,.45); corde(fr(h[0]-2.6*Lt),ihp+.5,-.05,-.12,.62,.62,.47*fo,.05*g,11,.35)
+    corde(ihp - (ish - ihp) * 0.34, ihp + (ish - ihp) * 0.42, 0.66, 0.60, 0.58, 0.56, 0.30 * fo, 0.05 * g, 8, 0.45)
+    corde(fr(h[0] - 2.6 * Lt), ihp + 0.5, -0.05, -0.12, 0.62, 0.62, 0.47 * fo, 0.05 * g, 11, 0.35)
     # membres : volumes posés sur le côté de la cuisse et du mollet, avec un sillon entre eux
-    zz=A3(0,0,1.)
-    def bosses(P,Q,Lg,tab,pts_,kk):
-        d=(Q-P)/np.linalg.norm(Q-P); pf=A3(-d[1],d[0],0); pf=pf*(1 if pf[0]>0 else -1); o=[]
-        for t,al,r,pr in pts_:
-            w,u,dd=[float(np.interp(t,[q[0] for q in tab],[q[i] for q in tab])) for i in (1,2,3)]; hf=u if al>0 else dd; z=w*math.sqrt(max(0,1-al*al))+pr-r; o.append([*(P+(Q-P)*t+pf*al*hf*Lg+zz*z*Lg),r*Lg,r*Lg,r*Lg])
-        L.append(Loft(o,n=5*len(o),k=kk*Lg,nom='muscle',chaine='patte'))
-    f=.017*fo
-    bosses(h,k,Lt,tab_c,[(.02,.50,.10,f*.3),(.22,.52,.15,f),(.48,.50,.14,f*1.1),(.74,.42,.10,f*.8),(.96,.20,.06,f*.2)],.10)
-    bosses(h,k,Lt,tab_c,[(.04,-.35,.10,f*.3),(.24,-.42,.16,f*1.1),(.50,-.46,.15,f*1.2),(.78,-.50,.10,f*.8),(1.0,-.60,.06,f*.2)],.10)
-    bosses(h,k,Lt,tab_c,[(.16,.05,.09,f*.2),(.38,.05,.11,f*.9),(.66,.02,.09,f*.9),(.88,.0,.06,f*.2)],.09)
-    bosses(k,a,Ls,tab_j,[(-.04,-.30,.045,.004),(.12,-.42,.070,.020*fo),(.32,-.46,.066,.020*fo),(.52,-.50,.042,.008)],.05)
-    bosses(k,a,Ls,tab_j,[(.03,.35,.036,.002),(.20,.36,.046,.013*fo),(.46,.30,.040,.012*fo),(.74,.10,.026,.003)],.04)
+    zz = A3(0, 0, 1.0)
+
+    def bosses(P, Q, Lg, tab, pts_, kk):
+        d = (Q - P) / np.linalg.norm(Q - P)
+        pf = A3(-d[1], d[0], 0)
+        pf = pf * (1 if pf[0] > 0 else -1)
+        o = []
+        for t, al, r, pr in pts_:
+            w, u, dd = [float(np.interp(t, [q[0] for q in tab], [q[i] for q in tab])) for i in (1, 2, 3)]
+            hf = u if al > 0 else dd
+            z = w * math.sqrt(max(0, 1 - al * al)) + pr - r
+            o.append([*(P + (Q - P) * t + pf * al * hf * Lg + zz * z * Lg), r * Lg, r * Lg, r * Lg])
+        L.append(Loft(o, n=5 * len(o), k=kk * Lg, nom='muscle', chaine='patte'))
+
+    f = 0.017 * fo
+    bosses(
+        h,
+        k,
+        Lt,
+        tab_c,
+        [
+            (0.02, 0.50, 0.10, f * 0.3),
+            (0.22, 0.52, 0.15, f),
+            (0.48, 0.50, 0.14, f * 1.1),
+            (0.74, 0.42, 0.10, f * 0.8),
+            (0.96, 0.20, 0.06, f * 0.2),
+        ],
+        0.10,
+    )
+    bosses(
+        h,
+        k,
+        Lt,
+        tab_c,
+        [
+            (0.04, -0.35, 0.10, f * 0.3),
+            (0.24, -0.42, 0.16, f * 1.1),
+            (0.50, -0.46, 0.15, f * 1.2),
+            (0.78, -0.50, 0.10, f * 0.8),
+            (1.0, -0.60, 0.06, f * 0.2),
+        ],
+        0.10,
+    )
+    bosses(
+        h,
+        k,
+        Lt,
+        tab_c,
+        [
+            (0.16, 0.05, 0.09, f * 0.2),
+            (0.38, 0.05, 0.11, f * 0.9),
+            (0.66, 0.02, 0.09, f * 0.9),
+            (0.88, 0.0, 0.06, f * 0.2),
+        ],
+        0.09,
+    )
+    bosses(
+        k,
+        a,
+        Ls,
+        tab_j,
+        [
+            (-0.04, -0.30, 0.045, 0.004),
+            (0.12, -0.42, 0.070, 0.020 * fo),
+            (0.32, -0.46, 0.066, 0.020 * fo),
+            (0.52, -0.50, 0.042, 0.008),
+        ],
+        0.05,
+    )
+    bosses(
+        k,
+        a,
+        Ls,
+        tab_j,
+        [
+            (0.03, 0.35, 0.036, 0.002),
+            (0.20, 0.36, 0.046, 0.013 * fo),
+            (0.46, 0.30, 0.040, 0.012 * fo),
+            (0.74, 0.10, 0.026, 0.003),
+        ],
+        0.04,
+    )
     # lèvres : elles couvrent la racine des dents
-    C=E['crane']; M=E['mach']; sC=C[-1][0]; sM=M[-1][0]; it=lambda s,X,i:float(np.interp(s,[q[0] for q in X],[q[i] for q in X])); lv=E.get('levre',1.)
+    C = E['crane']
+    M = E['mach']
+    sC = C[-1][0]
+    sM = M[-1][0]
+    it = lambda s, X, i: float(np.interp(s, [q[0] for q in X], [q[i] for q in X]))
+    lv = E.get('levre', 1.0)
     if lv:
-        P=[T.H(s,it(s,C,1)-it(s,C,4)*.84,it(s,C,2)*w)+[it(s,C,4)*.15*lv]*3 for s,w in zip(np.linspace(.26,.99,13)*sC,[.93]*11+[.80,.55])]; L.append(Loft(P,n=26,k=.012*g,nom='levre',chaine='crane'))
-        P=[T.J(s,it(s,M,2)*.42,it(s,M,1)*w)+[it(s,M,3)*.17*lv]*3 for s,w in zip(np.linspace(.26,.98,12)*sM,[.90]*10+[.78,.5])]; L.append(Loft(P,n=24,k=.010*g,nom='levre',chaine='mach'))
+        P = [
+            T.H(s, it(s, C, 1) - it(s, C, 4) * 0.84, it(s, C, 2) * w) + [it(s, C, 4) * 0.15 * lv] * 3
+            for s, w in zip(np.linspace(0.26, 0.99, 13) * sC, [0.93] * 11 + [0.80, 0.55])
+        ]
+        L.append(Loft(P, n=26, k=0.012 * g, nom='levre', chaine='crane'))
+        P = [
+            T.J(s, it(s, M, 2) * 0.42, it(s, M, 1) * w) + [it(s, M, 3) * 0.17 * lv] * 3
+            for s, w in zip(np.linspace(0.26, 0.98, 12) * sM, [0.90] * 10 + [0.78, 0.5])
+        ]
+        L.append(Loft(P, n=24, k=0.010 * g, nom='levre', chaine='mach'))
     # creux du crâne : devant l'œil, derrière l'œil, oreille
-    fs=E.get('fosse',1.); ox=E['oeil']; m=.50*sC; r=.42*it(m,C,3)*fs; w=it(m,C,2)
-    L.append(Loft([T.H(.43*sC,it(.43*sC,C,1)+.34*it(.43*sC,C,3),it(.43*sC,C,2)*.93+r*.86)+[r]*3,T.H(.60*sC,it(.60*sC,C,1)+.24*it(.60*sC,C,3),it(.60*sC,C,2)*.93+r*.80)+[r*.80]*3],n=10,k=r*1.5,nom='fosse',sous=True,chaine='crane'))
-    r=ox[3]*1.9; q=ox[0]-.155*sC; L.append(Loft([T.H(q,ox[1]*.92,it(q,C,2)*.98+r*.88)+[r]*3,T.H(q-.03*sC,ox[1]*.30,it(q,C,2)*1.0+r*.93)+[r*.9]*3],n=8,k=r*1.4,nom='fosse',sous=True,chaine='crane'))
-    r=ox[3]*.55; q=-.02*sC; L.append(Loft([T.H(q,ox[1]*.1,it(max(q,C[0][0]),C,2)*1.05)+[r]*3,T.H(q-.012*sC,ox[1]*.02,it(max(q,C[0][0]),C,2)*1.05)+[r]*3],k=r*.8,nom='oreille',sous=True,chaine='crane'))
+    fs = E.get('fosse', 1.0)
+    ox = E['oeil']
+    m = 0.50 * sC
+    r = 0.42 * it(m, C, 3) * fs
+    L.append(
+        Loft(
+            [
+                T.H(0.43 * sC, it(0.43 * sC, C, 1) + 0.34 * it(0.43 * sC, C, 3), it(0.43 * sC, C, 2) * 0.93 + r * 0.86)
+                + [r] * 3,
+                T.H(0.60 * sC, it(0.60 * sC, C, 1) + 0.24 * it(0.60 * sC, C, 3), it(0.60 * sC, C, 2) * 0.93 + r * 0.80)
+                + [r * 0.80] * 3,
+            ],
+            n=10,
+            k=r * 1.5,
+            nom='fosse',
+            sous=True,
+            chaine='crane',
+        )
+    )
+    r = ox[3] * 1.9
+    q = ox[0] - 0.155 * sC
+    L.append(
+        Loft(
+            [
+                T.H(q, ox[1] * 0.92, it(q, C, 2) * 0.98 + r * 0.88) + [r] * 3,
+                T.H(q - 0.03 * sC, ox[1] * 0.30, it(q, C, 2) * 1.0 + r * 0.93) + [r * 0.9] * 3,
+            ],
+            n=8,
+            k=r * 1.4,
+            nom='fosse',
+            sous=True,
+            chaine='crane',
+        )
+    )
+    r = ox[3] * 0.55
+    q = -0.02 * sC
+    L.append(
+        Loft(
+            [
+                T.H(q, ox[1] * 0.1, it(max(q, C[0][0]), C, 2) * 1.05) + [r] * 3,
+                T.H(q - 0.012 * sC, ox[1] * 0.02, it(max(q, C[0][0]), C, 2) * 1.05) + [r] * 3,
+            ],
+            k=r * 0.8,
+            nom='oreille',
+            sous=True,
+            chaine='crane',
+        )
+    )
+
 
 def bati(E):
     """E : fiche d'espèce. Retourne lofts, tête, articulations, griffes et dents."""
-    T=Tete(*E['tete']); H,J=T.H,T.J; g=E.get('g',1.); L=[Loft([[x,y,0,w,u,d] for x,y,w,u,d in E['axe']],n=168,k=.05*g,nom='axe',chaine='axe')]
-    if 'voile' in E: L.append(Loft([[x,y,0,w,u,d] for x,y,w,u,d in E['voile']],n=40,k=.16*g,exp=1.7,nom='voile',chaine='axe'))
-    L.append(Loft([H(a,b)+[w,u,d] for a,b,w,u,d in E['crane']],n=30,k=.05*g*E.get('kt',1),exp=2.35,nom='crane',chaine='crane'))
-    L.append(Loft([J(a,0)+[w,u,d] for a,w,u,d in E['mach']],n=22,k=.016*g*E.get('kt',1),exp=2.3,nom='mach',chaine='mach'))
-    for nom,ch,k,st in E['reliefs']:
-        f=J if ch=='mach' else H; L.append(Loft([f(a,b,z)+[w,u,d] for a,b,z,w,u,d in st],n=max(6,3*len(st)),k=k,nom=nom,chaine=ch))
-    p0,p1=E['gorge']; m0,m1=E['mach'][1],E['mach'][3]
-    L.append(Loft([[p0[0],p0[1],0]+[p0[2]]*3,[p1[0],p1[1],0]+[p1[2]]*3,J(m0[0],-m0[3]*.35)+[m0[1]*.8,m0[3]*.9,m0[3]*.9],J(m1[0],-m1[3]*.3)+[m1[1]*.75,m1[3]*.8,m1[3]*.8]],n=16,k=.05*g,nom='gorge',chaine='gorge'))
-    h,k,a,b=[np.array(q,float) for q in E['patte']]; L+=patte(h,k,a,b,E.get('ep',(1,1,1)))
-    Lf=E['pied']; r=Lf*E.get('rp',.115); kd=.09*Lf; griffes=[]
-    def orteil(ang,l,z0,ch='pied',nom='doigt3'):
-        c,s_=math.cos(R(ang)),math.sin(R(ang)); q=lambda t,y:b+A3(t*l*c,0,z0+t*l*s_)*1.+A3(0,y-b[1],0)
-        P=[q(-.02,r*1.25),q(.34,r*1.15),q(.58,r*1.0),q(.92,r*.72)]; L.append(doigt(P,[r*1.12,r*.90,r*.96,r*.66],kd,nom,ch)); g0=P[-1]; dr=A3(c,0,s_)
-        griffes.append(([g0-dr*r*.3,g0+dr*l*.14+A3(0,r*.10,0),g0+dr*l*.26+A3(0,-r*.05,0),g0+dr*l*.36+A3(0,-r*.55,0)],[r*.52,r*.42,r*.24,r*.03],'pied'))
-    orteil(3,Lf,0.); orteil(24,Lf*.82,r*.95,nom='doigt4')
-    if E.get('faucille'):
-        f=Lf; P=[b+A3(-.03*f,.02*f,-.07*f),b+A3(.20*f,.20*f,-.135*f),b+A3(.40*f,.36*f,-.15*f)]; L.append(doigt(P,[r*1.0,r*.86,r*.86],kd,'doigt2','pied',7)); g0=P[-1]
-        griffes.append(([g0,g0+A3(.17*f,.13*f,0),g0+A3(.35*f,.09*f,0),g0+A3(.44*f,-.10*f,0),g0+A3(.42*f,-.30*f,0)],[r*.72,r*.70,r*.52,r*.28,r*.03],'pied'))
-    else: orteil(-20,Lf*.80,-r*.95,nom='doigt2')
-    P=[b+(a-b)*.13+A3(-.05*Lf,0,-.05*Lf),b+(a-b)*.02+A3(-.20*Lf,0,-.13*Lf)]; L.append(doigt(P,[r*.55,r*.42],kd,'doigt1','pied',4)); griffes.append(([P[1],P[1]+A3(-.06*Lf,-.07*Lf,-.02*Lf),P[1]+A3(-.07*Lf,-.15*Lf,-.02*Lf)],[r*.34,r*.22,r*.02],'pied'))
-    # bras
-    B=E['bras']; s_,e,w=[np.array(q,float) for q in B['p']]; rb=B['r']; hb=B.get('haut',A3(0,.09*g,-.05*g))
-    L.append(Loft([list(s_+np.array(B['ep'][0]))+[rb*1.2,rb*1.9,rb*1.7],list(s_)+[rb*1.15,rb*1.9,rb*1.9]],n=6,k=.09*g,nom='epaule',chaine='axe'))
-    L.append(Loft([list(s_+hb*.4)+[rb*1.15,rb*1.55,rb*1.7],list((s_+e)/2)+[rb*1.12,rb*1.25,rb*1.35],list(e)+[rb*.86,rb*.92,rb*1.0]],n=10,k=.055*g,nom='bras',chaine='bras'))
-    L.append(Loft([list(e)+[rb*.86,rb*.92,rb*1.0],list(e+(w-e)*.4)+[rb*.86,rb*.84,rb*.92],list(w)+[rb*.56,rb*.58,rb*.62]],n=9,k=.026*g,nom='avant',chaine='bras'))
-    BR=(s_.copy(),e.copy(),w.copy()); PA=(h.copy(),k.copy(),a.copy(),b.copy())
-    for P,rr,gr in B['doigts']:
-        P=[w+np.array(q,float) for q in P]; L.append(Loft([list(p)+[c]*3 for p,c in zip(P,rr)],n=max(4,2*len(P)),k=.014*g,nom='main',chaine='bras')); v=P[-1]-P[-2]; v/=np.linalg.norm(v); bas=A3(v[1],-v[0],0)*np.sign(B.get('courbe',1))
-        griffes.append(([P[-1]-v*rr[-1]*.3,P[-1]+v*gr*.42+bas*gr*.02,P[-1]+v*gr*.78-bas*-gr*.14,P[-1]+v*gr*.98+bas*gr*.36],[rr[-1]*.92,rr[-1]*.70,rr[-1]*.38,rr[-1]*.04],'main'))
-    for P,rr in E.get('cornes',[]): L.append(Loft([H(*p)+[c]*3 for p,c in zip(P,rr)],n=8,k=.05*g,nom='corne',chaine='crane'))
-    ep_=E.get('ep',(1,1,1)); sc=lambda X,e:[(t,w*e,u*e,d*e) for t,w,u,d in X]
-    anatomie(E,T,L,(PA[0],PA[1],PA[2],PA[3],BR[0]),sc(T_C,ep_[0]),sc(T_J,ep_[1]))
-    ox=E['oeil']; L.append(Loft([H(ox[0]-ox[3]*.5,ox[1],ox[2]+ox[3]*.55)+[ox[3]*1.0]*3,H(ox[0]+ox[3]*.5,ox[1],ox[2]+ox[3]*.55)+[ox[3]*1.0]*3],k=.7*ox[3],nom='orbite',sous=True))
-    nx=E['narine']; L.append(Loft([H(*nx[:3])+[nx[3]]*3,H(nx[0]+nx[3]*2,nx[1]-nx[3]*.4,nx[2])+[nx[3]*.8]*3],k=nx[3],nom='narine',sous=True))
-    # dents : le long du bord des deux mâchoires
-    dents=[]; C=E['crane']; M=E['mach']; hd=E['dent']; itp=lambda s,T,i:float(np.interp(s,[q[0] for q in T],[q[i] for q in T])); sM=M[-1][0]; sC=C[-1][0]
-    for i,t in enumerate(np.linspace(.36,.985,E.get('nd',13))):
-        s=sC*t; w=itp(s,C,2)*(.80 if t<.95 else .60); y=itp(s,C,1)-itp(s,C,4)*.80; l=hd*1.25*(.70+.30*math.sin(i*2.4+1))*(1.15 if .55<t<.85 else .85); dents.append((H(s,y+l*.25,w),H(s-l*.20,y-l*.85,w*.97),l*.23,'crane'))
-    for i,t in enumerate(np.linspace(.40,.975,E.get('nd',13)-2)):
-        s=sM*t; w=itp(s,M,1)*(.76 if t<.93 else .5); y=itp(s,M,2)*.72; l=hd*.95*(.70+.30*math.sin(i*1.9)); dents.append((J(s,y-l*.2,w),J(s-l*.18,y+l*.85,w*.98),l*.23,'mach'))
-    ax=np.array([[x,y] for x,y,*_ in E['axe']]); 
-    return dict(lofts=L,T=T,griffes=griffes,dents=dents,axe=ax,patte=PA,bras=BR,oeil=ox,E=E)
+    T = Tete(*E['tete'])
+    H, J = T.H, T.J
+    g = E.get('g', 1.0)
+    L = [Loft([[x, y, 0, w, u, d] for x, y, w, u, d in E['axe']], n=168, k=0.05 * g, nom='axe', chaine='axe')]
+    if 'voile' in E:
+        L.append(
+            Loft(
+                [[x, y, 0, w, u, d] for x, y, w, u, d in E['voile']],
+                n=40,
+                k=0.16 * g,
+                exp=1.7,
+                nom='voile',
+                chaine='axe',
+            )
+        )
+    L.append(
+        Loft(
+            [H(a, b) + [w, u, d] for a, b, w, u, d in E['crane']],
+            n=30,
+            k=0.05 * g * E.get('kt', 1),
+            exp=2.35,
+            nom='crane',
+            chaine='crane',
+        )
+    )
+    L.append(
+        Loft(
+            [J(a, 0) + [w, u, d] for a, w, u, d in E['mach']],
+            n=22,
+            k=0.016 * g * E.get('kt', 1),
+            exp=2.3,
+            nom='mach',
+            chaine='mach',
+        )
+    )
+    for nom, ch, k, st in E['reliefs']:
+        f = J if ch == 'mach' else H
+        L.append(
+            Loft([f(a, b, z) + [w, u, d] for a, b, z, w, u, d in st], n=max(6, 3 * len(st)), k=k, nom=nom, chaine=ch)
+        )
+    p0, p1 = E['gorge']
+    m0, m1 = E['mach'][1], E['mach'][3]
+    L.append(
+        Loft(
+            [
+                [p0[0], p0[1], 0] + [p0[2]] * 3,
+                [p1[0], p1[1], 0] + [p1[2]] * 3,
+                J(m0[0], -m0[3] * 0.35) + [m0[1] * 0.8, m0[3] * 0.9, m0[3] * 0.9],
+                J(m1[0], -m1[3] * 0.3) + [m1[1] * 0.75, m1[3] * 0.8, m1[3] * 0.8],
+            ],
+            n=16,
+            k=0.05 * g,
+            nom='gorge',
+            chaine='gorge',
+        )
+    )
+    h, k, a, b = [np.array(q, float) for q in E['patte']]
+    L += patte(h, k, a, b, E.get('ep', (1, 1, 1)))
+    Lf = E['pied']
+    r = Lf * E.get('rp', 0.115)
+    kd = 0.09 * Lf
+    griffes = []
 
-ESP={}
+    def orteil(ang, l, z0, ch='pied', nom='doigt3'):
+        c, s_ = math.cos(R(ang)), math.sin(R(ang))
+        q = lambda t, y: b + A3(t * l * c, 0, z0 + t * l * s_) * 1.0 + A3(0, y - b[1], 0)
+        P = [q(-0.02, r * 1.25), q(0.34, r * 1.15), q(0.58, r * 1.0), q(0.92, r * 0.72)]
+        L.append(doigt(P, [r * 1.12, r * 0.90, r * 0.96, r * 0.66], kd, nom, ch))
+        g0 = P[-1]
+        dr = A3(c, 0, s_)
+        griffes.append(
+            (
+                [
+                    g0 - dr * r * 0.3,
+                    g0 + dr * l * 0.14 + A3(0, r * 0.10, 0),
+                    g0 + dr * l * 0.26 + A3(0, -r * 0.05, 0),
+                    g0 + dr * l * 0.36 + A3(0, -r * 0.55, 0),
+                ],
+                [r * 0.52, r * 0.42, r * 0.24, r * 0.03],
+                'pied',
+            )
+        )
+
+    orteil(3, Lf, 0.0)
+    orteil(24, Lf * 0.82, r * 0.95, nom='doigt4')
+    if E.get('faucille'):
+        f = Lf
+        P = [
+            b + A3(-0.03 * f, 0.02 * f, -0.07 * f),
+            b + A3(0.20 * f, 0.20 * f, -0.135 * f),
+            b + A3(0.40 * f, 0.36 * f, -0.15 * f),
+        ]
+        L.append(doigt(P, [r * 1.0, r * 0.86, r * 0.86], kd, 'doigt2', 'pied', 7))
+        g0 = P[-1]
+        griffes.append(
+            (
+                [
+                    g0,
+                    g0 + A3(0.17 * f, 0.13 * f, 0),
+                    g0 + A3(0.35 * f, 0.09 * f, 0),
+                    g0 + A3(0.44 * f, -0.10 * f, 0),
+                    g0 + A3(0.42 * f, -0.30 * f, 0),
+                ],
+                [r * 0.72, r * 0.70, r * 0.52, r * 0.28, r * 0.03],
+                'pied',
+            )
+        )
+    else:
+        orteil(-20, Lf * 0.80, -r * 0.95, nom='doigt2')
+    P = [b + (a - b) * 0.13 + A3(-0.05 * Lf, 0, -0.05 * Lf), b + (a - b) * 0.02 + A3(-0.20 * Lf, 0, -0.13 * Lf)]
+    L.append(doigt(P, [r * 0.55, r * 0.42], kd, 'doigt1', 'pied', 4))
+    griffes.append(
+        (
+            [P[1], P[1] + A3(-0.06 * Lf, -0.07 * Lf, -0.02 * Lf), P[1] + A3(-0.07 * Lf, -0.15 * Lf, -0.02 * Lf)],
+            [r * 0.34, r * 0.22, r * 0.02],
+            'pied',
+        )
+    )
+    # bras
+    B = E['bras']
+    s_, e, w = [np.array(q, float) for q in B['p']]
+    rb = B['r']
+    hb = B.get('haut', A3(0, 0.09 * g, -0.05 * g))
+    L.append(
+        Loft(
+            [
+                list(s_ + np.array(B['ep'][0])) + [rb * 1.2, rb * 1.9, rb * 1.7],
+                list(s_) + [rb * 1.15, rb * 1.9, rb * 1.9],
+            ],
+            n=6,
+            k=0.09 * g,
+            nom='epaule',
+            chaine='axe',
+        )
+    )
+    L.append(
+        Loft(
+            [
+                list(s_ + hb * 0.4) + [rb * 1.15, rb * 1.55, rb * 1.7],
+                list((s_ + e) / 2) + [rb * 1.12, rb * 1.25, rb * 1.35],
+                list(e) + [rb * 0.86, rb * 0.92, rb * 1.0],
+            ],
+            n=10,
+            k=0.055 * g,
+            nom='bras',
+            chaine='bras',
+        )
+    )
+    L.append(
+        Loft(
+            [
+                list(e) + [rb * 0.86, rb * 0.92, rb * 1.0],
+                list(e + (w - e) * 0.4) + [rb * 0.86, rb * 0.84, rb * 0.92],
+                list(w) + [rb * 0.56, rb * 0.58, rb * 0.62],
+            ],
+            n=9,
+            k=0.026 * g,
+            nom='avant',
+            chaine='bras',
+        )
+    )
+    BR = (s_.copy(), e.copy(), w.copy())
+    PA = (h.copy(), k.copy(), a.copy(), b.copy())
+    for P, rr, gr in B['doigts']:
+        P = [w + np.array(q, float) for q in P]
+        L.append(
+            Loft(
+                [list(p) + [c] * 3 for p, c in zip(P, rr)], n=max(4, 2 * len(P)), k=0.014 * g, nom='main', chaine='bras'
+            )
+        )
+        v = P[-1] - P[-2]
+        v /= np.linalg.norm(v)
+        bas = A3(v[1], -v[0], 0) * np.sign(B.get('courbe', 1))
+        griffes.append(
+            (
+                [
+                    P[-1] - v * rr[-1] * 0.3,
+                    P[-1] + v * gr * 0.42 + bas * gr * 0.02,
+                    P[-1] + v * gr * 0.78 - bas * -gr * 0.14,
+                    P[-1] + v * gr * 0.98 + bas * gr * 0.36,
+                ],
+                [rr[-1] * 0.92, rr[-1] * 0.70, rr[-1] * 0.38, rr[-1] * 0.04],
+                'main',
+            )
+        )
+    for P, rr in E.get('cornes', []):
+        L.append(Loft([H(*p) + [c] * 3 for p, c in zip(P, rr)], n=8, k=0.05 * g, nom='corne', chaine='crane'))
+    ep_ = E.get('ep', (1, 1, 1))
+    sc = lambda X, e: [(t, w * e, u * e, d * e) for t, w, u, d in X]
+    anatomie(E, T, L, (PA[0], PA[1], PA[2], PA[3], BR[0]), sc(T_C, ep_[0]), sc(T_J, ep_[1]))
+    ox = E['oeil']
+    L.append(
+        Loft(
+            [
+                H(ox[0] - ox[3] * 0.5, ox[1], ox[2] + ox[3] * 0.55) + [ox[3] * 1.0] * 3,
+                H(ox[0] + ox[3] * 0.5, ox[1], ox[2] + ox[3] * 0.55) + [ox[3] * 1.0] * 3,
+            ],
+            k=0.7 * ox[3],
+            nom='orbite',
+            sous=True,
+        )
+    )
+    nx = E['narine']
+    L.append(
+        Loft(
+            [H(*nx[:3]) + [nx[3]] * 3, H(nx[0] + nx[3] * 2, nx[1] - nx[3] * 0.4, nx[2]) + [nx[3] * 0.8] * 3],
+            k=nx[3],
+            nom='narine',
+            sous=True,
+        )
+    )
+    # dents : le long du bord des deux mâchoires
+    dents = []
+    C = E['crane']
+    M = E['mach']
+    hd = E['dent']
+    itp = lambda s, T, i: float(np.interp(s, [q[0] for q in T], [q[i] for q in T]))
+    sM = M[-1][0]
+    sC = C[-1][0]
+    for i, t in enumerate(np.linspace(0.36, 0.985, E.get('nd', 13))):
+        s = sC * t
+        w = itp(s, C, 2) * (0.80 if t < 0.95 else 0.60)
+        y = itp(s, C, 1) - itp(s, C, 4) * 0.80
+        l = hd * 1.25 * (0.70 + 0.30 * math.sin(i * 2.4 + 1)) * (1.15 if 0.55 < t < 0.85 else 0.85)
+        dents.append((H(s, y + l * 0.25, w), H(s - l * 0.20, y - l * 0.85, w * 0.97), l * 0.23, 'crane'))
+    for i, t in enumerate(np.linspace(0.40, 0.975, E.get('nd', 13) - 2)):
+        s = sM * t
+        w = itp(s, M, 1) * (0.76 if t < 0.93 else 0.5)
+        y = itp(s, M, 2) * 0.72
+        l = hd * 0.95 * (0.70 + 0.30 * math.sin(i * 1.9))
+        dents.append((J(s, y - l * 0.2, w), J(s - l * 0.18, y + l * 0.85, w * 0.98), l * 0.23, 'mach'))
+    ax = np.array([[x, y] for x, y, *_ in E['axe']])
+    return dict(lofts=L, T=T, griffes=griffes, dents=dents, axe=ax, patte=PA, bras=BR, oeil=ox, E=E)
+
+
+ESP = {}
 # ---- Raptor : grand dromaeosaure, 5 m ----
-ESP['raptor']=dict(g=1.,long=5.,axe=[(-2.75,1.60,.008,.010,.010),(-2.30,1.545,.028,.034,.034),(-1.80,1.495,.052,.064,.066),(-1.30,1.460,.084,.106,.114),(-.88,1.450,.124,.150,.172),(-.50,1.462,.168,.186,.245),(-.15,1.476,.200,.206,.305),(.15,1.474,.212,.196,.330),(.42,1.456,.226,.180,.352),(.68,1.458,.230,.180,.366),(.88,1.506,.205,.182,.340),(1.03,1.600,.168,.170,.268),(1.14,1.720,.134,.146,.196),(1.225,1.845,.112,.124,.148),(1.31,1.955,.100,.110,.122),(1.41,2.040,.092,.100,.106)],
- tete=((1.42,2.045),-10,(.018,-.066),16),kt=1.,
- crane=[(-.06,.005,.066,.066,.074),(.04,.024,.098,.086,.086),(.13,.034,.108,.092,.084),(.215,.036,.094,.086,.069),(.305,.030,.071,.070,.058),(.41,.025,.058,.058,.053),(.51,.027,.052,.055,.051),(.595,.028,.044,.051,.048),(.655,.022,.031,.038,.042),(.685,.014,.015,.020,.028)],
- mach=[(-.03,.064,.026,.050),(.06,.080,.027,.055),(.18,.072,.025,.050),(.31,.057,.022,.041),(.44,.045,.021,.036),(.55,.037,.021,.032),(.615,.021,.013,.019)],
- reliefs=[('masseter','crane',.045,[(-.02,.040,.044,.038,.055,.055),(.07,.016,.074,.036,.055,.055),(.115,-.040,.070,.024,.034,.034)]),('arcade','crane',.028,[(.095,.106,.068,.017,.017,.017),(.175,.114,.081,.021,.017,.017),(.255,.095,.072,.017,.014,.014),(.33,.072,.056,.010,.010,.010)]),('nez','crane',.026,[(.34,.086,.023,.012,.010,.010),(.47,.078,.022,.012,.010,.010),(.58,.073,.017,.010,.009,.009)])],
- gorge=((1.20,1.72,.085),(1.33,1.865,.072)),patte=[(.0,1.40,.150),(.33,1.02,.205),(-.12,.50,.175),(.075,.080,.175)],ep=(1.10,1.34,1.30),pied=.27,rp=.135,faucille=True,
- bras=dict(p=[(.93,1.335,.175),(.77,1.10,.245),(.98,.955,.232)],ep=[(-.20,.15,-.05)],r=.050,doigts=[([(0,0,0),(.055,-.05,-.022),(.095,-.115,-.032)],[.026,.017,.014],.085),([(0,0,0),(.082,-.045,.0),(.145,-.095,.004),(.178,-.165,.004)],[.026,.018,.015,.013],.095),([(0,0,0),(.066,-.055,.020),(.122,-.108,.030),(.146,-.165,.032)],[.024,.016,.013,.012],.075)]),
- oeil=(.178,.066,.088,.0275),narine=(.628,.050,.036,.0085),dent=.030,nd=17)
+ESP['raptor'] = dict(
+    g=1.0,
+    long=5.0,
+    axe=[
+        (-2.75, 1.60, 0.008, 0.010, 0.010),
+        (-2.30, 1.545, 0.028, 0.034, 0.034),
+        (-1.80, 1.495, 0.052, 0.064, 0.066),
+        (-1.30, 1.460, 0.084, 0.106, 0.114),
+        (-0.88, 1.450, 0.124, 0.150, 0.172),
+        (-0.50, 1.462, 0.168, 0.186, 0.245),
+        (-0.15, 1.476, 0.200, 0.206, 0.305),
+        (0.15, 1.474, 0.212, 0.196, 0.330),
+        (0.42, 1.456, 0.226, 0.180, 0.352),
+        (0.68, 1.458, 0.230, 0.180, 0.366),
+        (0.88, 1.506, 0.205, 0.182, 0.340),
+        (1.03, 1.600, 0.168, 0.170, 0.268),
+        (1.14, 1.720, 0.134, 0.146, 0.196),
+        (1.225, 1.845, 0.112, 0.124, 0.148),
+        (1.31, 1.955, 0.100, 0.110, 0.122),
+        (1.41, 2.040, 0.092, 0.100, 0.106),
+    ],
+    tete=((1.42, 2.045), -10, (0.018, -0.066), 16),
+    kt=1.0,
+    crane=[
+        (-0.06, 0.005, 0.066, 0.066, 0.074),
+        (0.04, 0.024, 0.098, 0.086, 0.086),
+        (0.13, 0.034, 0.108, 0.092, 0.084),
+        (0.215, 0.036, 0.094, 0.086, 0.069),
+        (0.305, 0.030, 0.071, 0.070, 0.058),
+        (0.41, 0.025, 0.058, 0.058, 0.053),
+        (0.51, 0.027, 0.052, 0.055, 0.051),
+        (0.595, 0.028, 0.044, 0.051, 0.048),
+        (0.655, 0.022, 0.031, 0.038, 0.042),
+        (0.685, 0.014, 0.015, 0.020, 0.028),
+    ],
+    mach=[
+        (-0.03, 0.064, 0.026, 0.050),
+        (0.06, 0.080, 0.027, 0.055),
+        (0.18, 0.072, 0.025, 0.050),
+        (0.31, 0.057, 0.022, 0.041),
+        (0.44, 0.045, 0.021, 0.036),
+        (0.55, 0.037, 0.021, 0.032),
+        (0.615, 0.021, 0.013, 0.019),
+    ],
+    reliefs=[
+        (
+            'masseter',
+            'crane',
+            0.045,
+            [
+                (-0.02, 0.040, 0.044, 0.038, 0.055, 0.055),
+                (0.07, 0.016, 0.074, 0.036, 0.055, 0.055),
+                (0.115, -0.040, 0.070, 0.024, 0.034, 0.034),
+            ],
+        ),
+        (
+            'arcade',
+            'crane',
+            0.028,
+            [
+                (0.095, 0.106, 0.068, 0.017, 0.017, 0.017),
+                (0.175, 0.114, 0.081, 0.021, 0.017, 0.017),
+                (0.255, 0.095, 0.072, 0.017, 0.014, 0.014),
+                (0.33, 0.072, 0.056, 0.010, 0.010, 0.010),
+            ],
+        ),
+        (
+            'nez',
+            'crane',
+            0.026,
+            [
+                (0.34, 0.086, 0.023, 0.012, 0.010, 0.010),
+                (0.47, 0.078, 0.022, 0.012, 0.010, 0.010),
+                (0.58, 0.073, 0.017, 0.010, 0.009, 0.009),
+            ],
+        ),
+    ],
+    gorge=((1.20, 1.72, 0.085), (1.33, 1.865, 0.072)),
+    patte=[(0.0, 1.40, 0.150), (0.33, 1.02, 0.205), (-0.12, 0.50, 0.175), (0.075, 0.080, 0.175)],
+    ep=(1.10, 1.34, 1.30),
+    pied=0.27,
+    rp=0.135,
+    faucille=True,
+    bras=dict(
+        p=[(0.93, 1.335, 0.175), (0.77, 1.10, 0.245), (0.98, 0.955, 0.232)],
+        ep=[(-0.20, 0.15, -0.05)],
+        r=0.050,
+        doigts=[
+            ([(0, 0, 0), (0.055, -0.05, -0.022), (0.095, -0.115, -0.032)], [0.026, 0.017, 0.014], 0.085),
+            (
+                [(0, 0, 0), (0.082, -0.045, 0.0), (0.145, -0.095, 0.004), (0.178, -0.165, 0.004)],
+                [0.026, 0.018, 0.015, 0.013],
+                0.095,
+            ),
+            (
+                [(0, 0, 0), (0.066, -0.055, 0.020), (0.122, -0.108, 0.030), (0.146, -0.165, 0.032)],
+                [0.024, 0.016, 0.013, 0.012],
+                0.075,
+            ),
+        ],
+    ),
+    oeil=(0.178, 0.066, 0.088, 0.0275),
+    narine=(0.628, 0.050, 0.036, 0.0085),
+    dent=0.030,
+    nd=17,
+)
 # ---- T-Rex adulte, 12,5 m ----
-ESP['trex']=dict(g=2.6,long=12.5,axe=[(-7.3,3.62,.02,.03,.03),(-6.1,3.50,.10,.12,.12),(-4.8,3.38,.19,.25,.26),(-3.5,3.30,.32,.40,.45),(-2.3,3.27,.47,.55,.68),(-1.2,3.31,.61,.66,.94),(-.2,3.37,.70,.70,1.14),(.6,3.37,.77,.66,1.24),(1.4,3.35,.84,.64,1.31),(2.1,3.43,.83,.65,1.26),(2.7,3.65,.72,.65,1.04),(3.12,3.93,.59,.56,.78),(3.47,4.22,.50,.47,.62),(3.83,4.46,.43,.38,.53)],
- tete=((3.88,4.52),-9,(.10,-.27),15),kt=1.4,
- crane=[(-.16,.02,.32,.33,.34),(.08,.09,.46,.42,.40),(.32,.12,.50,.43,.38),(.55,.11,.40,.40,.33),(.80,.07,.30,.35,.30),(1.05,.05,.265,.32,.29),(1.29,.035,.245,.30,.28),(1.46,.0,.19,.23,.24),(1.565,-.05,.10,.12,.15)],
- mach=[(-.06,.30,.12,.22),(.16,.37,.125,.25),(.42,.31,.11,.22),(.72,.245,.10,.19),(1.02,.205,.095,.17),(1.27,.17,.09,.145),(1.40,.09,.06,.09)],
- reliefs=[('masseter','crane',.15,[(-.05,.16,.22,.17,.23,.23),(.16,.06,.35,.16,.25,.25),(.26,-.16,.35,.11,.15,.15)]),('arcade','crane',.09,[(.22,.47,.28,.07,.07,.07),(.40,.50,.33,.09,.075,.075),(.58,.42,.29,.075,.06,.06),(.76,.33,.22,.045,.04,.04)]),('nez','crane',.09,[(.80,.39,.07,.06,.05,.05),(1.05,.355,.07,.06,.05,.05),(1.30,.32,.06,.05,.045,.045)])],
- gorge=((3.30,3.62,.42),(3.75,4.10,.36)),patte=[(.05,3.22,.50),(.86,2.28,.68),(-.26,1.12,.56),(.20,.24,.56)],ep=(1.24,1.55,1.62),pied=.90,rp=.170,
- bras=dict(p=[(2.42,2.78,.60),(2.20,2.38,.72),(2.46,2.16,.70)],ep=[(-.35,.45,-.12)],r=.100,doigts=[([(0,0,0),(.10,-.09,-.03),(.16,-.19,-.04)],[.055,.038,.032],.17),([(0,0,0),(.13,-.06,.03),(.22,-.15,.05)],[.055,.040,.034],.17)]),
- oeil=(.45,.325,.385,.056),narine=(1.44,.10,.20,.032),dent=.225,nd=13)
+ESP['trex'] = dict(
+    g=2.6,
+    long=12.5,
+    axe=[
+        (-7.3, 3.62, 0.02, 0.03, 0.03),
+        (-6.1, 3.50, 0.10, 0.12, 0.12),
+        (-4.8, 3.38, 0.19, 0.25, 0.26),
+        (-3.5, 3.30, 0.32, 0.40, 0.45),
+        (-2.3, 3.27, 0.47, 0.55, 0.68),
+        (-1.2, 3.31, 0.61, 0.66, 0.94),
+        (-0.2, 3.37, 0.70, 0.70, 1.14),
+        (0.6, 3.37, 0.77, 0.66, 1.24),
+        (1.4, 3.35, 0.84, 0.64, 1.31),
+        (2.1, 3.43, 0.83, 0.65, 1.26),
+        (2.7, 3.65, 0.72, 0.65, 1.04),
+        (3.12, 3.93, 0.59, 0.56, 0.78),
+        (3.47, 4.22, 0.50, 0.47, 0.62),
+        (3.83, 4.46, 0.43, 0.38, 0.53),
+    ],
+    tete=((3.88, 4.52), -9, (0.10, -0.27), 15),
+    kt=1.4,
+    crane=[
+        (-0.16, 0.02, 0.32, 0.33, 0.34),
+        (0.08, 0.09, 0.46, 0.42, 0.40),
+        (0.32, 0.12, 0.50, 0.43, 0.38),
+        (0.55, 0.11, 0.40, 0.40, 0.33),
+        (0.80, 0.07, 0.30, 0.35, 0.30),
+        (1.05, 0.05, 0.265, 0.32, 0.29),
+        (1.29, 0.035, 0.245, 0.30, 0.28),
+        (1.46, 0.0, 0.19, 0.23, 0.24),
+        (1.565, -0.05, 0.10, 0.12, 0.15),
+    ],
+    mach=[
+        (-0.06, 0.30, 0.12, 0.22),
+        (0.16, 0.37, 0.125, 0.25),
+        (0.42, 0.31, 0.11, 0.22),
+        (0.72, 0.245, 0.10, 0.19),
+        (1.02, 0.205, 0.095, 0.17),
+        (1.27, 0.17, 0.09, 0.145),
+        (1.40, 0.09, 0.06, 0.09),
+    ],
+    reliefs=[
+        (
+            'masseter',
+            'crane',
+            0.15,
+            [
+                (-0.05, 0.16, 0.22, 0.17, 0.23, 0.23),
+                (0.16, 0.06, 0.35, 0.16, 0.25, 0.25),
+                (0.26, -0.16, 0.35, 0.11, 0.15, 0.15),
+            ],
+        ),
+        (
+            'arcade',
+            'crane',
+            0.09,
+            [
+                (0.22, 0.47, 0.28, 0.07, 0.07, 0.07),
+                (0.40, 0.50, 0.33, 0.09, 0.075, 0.075),
+                (0.58, 0.42, 0.29, 0.075, 0.06, 0.06),
+                (0.76, 0.33, 0.22, 0.045, 0.04, 0.04),
+            ],
+        ),
+        (
+            'nez',
+            'crane',
+            0.09,
+            [
+                (0.80, 0.39, 0.07, 0.06, 0.05, 0.05),
+                (1.05, 0.355, 0.07, 0.06, 0.05, 0.05),
+                (1.30, 0.32, 0.06, 0.05, 0.045, 0.045),
+            ],
+        ),
+    ],
+    gorge=((3.30, 3.62, 0.42), (3.75, 4.10, 0.36)),
+    patte=[(0.05, 3.22, 0.50), (0.86, 2.28, 0.68), (-0.26, 1.12, 0.56), (0.20, 0.24, 0.56)],
+    ep=(1.24, 1.55, 1.62),
+    pied=0.90,
+    rp=0.170,
+    bras=dict(
+        p=[(2.42, 2.78, 0.60), (2.20, 2.38, 0.72), (2.46, 2.16, 0.70)],
+        ep=[(-0.35, 0.45, -0.12)],
+        r=0.100,
+        doigts=[
+            ([(0, 0, 0), (0.10, -0.09, -0.03), (0.16, -0.19, -0.04)], [0.055, 0.038, 0.032], 0.17),
+            ([(0, 0, 0), (0.13, -0.06, 0.03), (0.22, -0.15, 0.05)], [0.055, 0.040, 0.034], 0.17),
+        ],
+    ),
+    oeil=(0.45, 0.325, 0.385, 0.056),
+    narine=(1.44, 0.10, 0.20, 0.032),
+    dent=0.225,
+    nd=13,
+)
 # ---- T-Rex juvénile, 5,8 m : pattes longues, museau bas ----
-ESP['juvenile']=dict(g=1.2,long=5.8,axe=[(-3.35,1.92,.010,.013,.013),(-2.75,1.86,.040,.050,.050),(-2.12,1.81,.075,.098,.10),(-1.52,1.78,.122,.150,.165),(-.98,1.775,.172,.200,.245),(-.50,1.79,.215,.232,.335),(-.08,1.81,.245,.245,.400),(.30,1.81,.265,.232,.425),(.65,1.80,.282,.225,.440),(.95,1.83,.272,.228,.420),(1.21,1.93,.232,.224,.345),(1.40,2.07,.190,.200,.260),(1.55,2.205,.155,.158,.205),(1.70,2.32,.135,.130,.172)],
- tete=((1.73,2.335),-9,(.030,-.100),15),kt=1.1,
- crane=[(-.07,.008,.105,.108,.112),(.04,.034,.155,.138,.132),(.15,.044,.166,.142,.124),(.26,.040,.132,.130,.106),(.38,.028,.100,.112,.096),(.51,.018,.086,.100,.092),(.63,.012,.078,.092,.088),(.715,-.002,.060,.072,.076),(.765,-.018,.031,.038,.047)],
- mach=[(-.03,.100,.040,.072),(.08,.122,.041,.080),(.21,.102,.036,.070),(.36,.080,.032,.060),(.51,.067,.031,.054),(.625,.055,.029,.046),(.690,.030,.019,.029)],
- reliefs=[('masseter','crane',.055,[(-.03,.060,.072,.055,.075,.075),(.07,.024,.116,.052,.080,.080),(.12,-.055,.114,.034,.048,.048)]),('arcade','crane',.035,[(.11,.155,.095,.022,.022,.022),(.195,.166,.112,.028,.024,.024),(.28,.142,.098,.023,.019,.019),(.37,.112,.074,.014,.013,.013)]),('nez','crane',.03,[(.40,.122,.026,.019,.016,.016),(.52,.110,.025,.018,.015,.015),(.64,.100,.020,.015,.013,.013)])],
- gorge=((1.46,1.99,.140),(1.62,2.165,.118)),patte=[(.02,1.74,.180),(.45,1.25,.240),(-.13,.62,.200),(.105,.105,.200)],ep=(1.08,1.28,1.25),pied=.37,rp=.135,
- bras=dict(p=[(1.10,1.62,.215),(1.00,1.43,.268),(1.13,1.325,.262)],ep=[(-.16,.18,-.05)],r=.043,doigts=[([(0,0,0),(.048,-.045,-.014),(.078,-.095,-.018)],[.024,.017,.014],.075),([(0,0,0),(.062,-.032,.013),(.108,-.075,.020)],[.024,.018,.015],.075)]),
- oeil=(.215,.112,.133,.0315),narine=(.705,.040,.062,.0135),dent=.080,nd=15)
+ESP['juvenile'] = dict(
+    g=1.2,
+    long=5.8,
+    axe=[
+        (-3.35, 1.92, 0.010, 0.013, 0.013),
+        (-2.75, 1.86, 0.040, 0.050, 0.050),
+        (-2.12, 1.81, 0.075, 0.098, 0.10),
+        (-1.52, 1.78, 0.122, 0.150, 0.165),
+        (-0.98, 1.775, 0.172, 0.200, 0.245),
+        (-0.50, 1.79, 0.215, 0.232, 0.335),
+        (-0.08, 1.81, 0.245, 0.245, 0.400),
+        (0.30, 1.81, 0.265, 0.232, 0.425),
+        (0.65, 1.80, 0.282, 0.225, 0.440),
+        (0.95, 1.83, 0.272, 0.228, 0.420),
+        (1.21, 1.93, 0.232, 0.224, 0.345),
+        (1.40, 2.07, 0.190, 0.200, 0.260),
+        (1.55, 2.205, 0.155, 0.158, 0.205),
+        (1.70, 2.32, 0.135, 0.130, 0.172),
+    ],
+    tete=((1.73, 2.335), -9, (0.030, -0.100), 15),
+    kt=1.1,
+    crane=[
+        (-0.07, 0.008, 0.105, 0.108, 0.112),
+        (0.04, 0.034, 0.155, 0.138, 0.132),
+        (0.15, 0.044, 0.166, 0.142, 0.124),
+        (0.26, 0.040, 0.132, 0.130, 0.106),
+        (0.38, 0.028, 0.100, 0.112, 0.096),
+        (0.51, 0.018, 0.086, 0.100, 0.092),
+        (0.63, 0.012, 0.078, 0.092, 0.088),
+        (0.715, -0.002, 0.060, 0.072, 0.076),
+        (0.765, -0.018, 0.031, 0.038, 0.047),
+    ],
+    mach=[
+        (-0.03, 0.100, 0.040, 0.072),
+        (0.08, 0.122, 0.041, 0.080),
+        (0.21, 0.102, 0.036, 0.070),
+        (0.36, 0.080, 0.032, 0.060),
+        (0.51, 0.067, 0.031, 0.054),
+        (0.625, 0.055, 0.029, 0.046),
+        (0.690, 0.030, 0.019, 0.029),
+    ],
+    reliefs=[
+        (
+            'masseter',
+            'crane',
+            0.055,
+            [
+                (-0.03, 0.060, 0.072, 0.055, 0.075, 0.075),
+                (0.07, 0.024, 0.116, 0.052, 0.080, 0.080),
+                (0.12, -0.055, 0.114, 0.034, 0.048, 0.048),
+            ],
+        ),
+        (
+            'arcade',
+            'crane',
+            0.035,
+            [
+                (0.11, 0.155, 0.095, 0.022, 0.022, 0.022),
+                (0.195, 0.166, 0.112, 0.028, 0.024, 0.024),
+                (0.28, 0.142, 0.098, 0.023, 0.019, 0.019),
+                (0.37, 0.112, 0.074, 0.014, 0.013, 0.013),
+            ],
+        ),
+        (
+            'nez',
+            'crane',
+            0.03,
+            [
+                (0.40, 0.122, 0.026, 0.019, 0.016, 0.016),
+                (0.52, 0.110, 0.025, 0.018, 0.015, 0.015),
+                (0.64, 0.100, 0.020, 0.015, 0.013, 0.013),
+            ],
+        ),
+    ],
+    gorge=((1.46, 1.99, 0.140), (1.62, 2.165, 0.118)),
+    patte=[(0.02, 1.74, 0.180), (0.45, 1.25, 0.240), (-0.13, 0.62, 0.200), (0.105, 0.105, 0.200)],
+    ep=(1.08, 1.28, 1.25),
+    pied=0.37,
+    rp=0.135,
+    bras=dict(
+        p=[(1.10, 1.62, 0.215), (1.00, 1.43, 0.268), (1.13, 1.325, 0.262)],
+        ep=[(-0.16, 0.18, -0.05)],
+        r=0.043,
+        doigts=[
+            ([(0, 0, 0), (0.048, -0.045, -0.014), (0.078, -0.095, -0.018)], [0.024, 0.017, 0.014], 0.075),
+            ([(0, 0, 0), (0.062, -0.032, 0.013), (0.108, -0.075, 0.020)], [0.024, 0.018, 0.015], 0.075),
+        ],
+    ),
+    oeil=(0.215, 0.112, 0.133, 0.0315),
+    narine=(0.705, 0.040, 0.062, 0.0135),
+    dent=0.080,
+    nd=15,
+)
 # ---- Carnotaure, 8,4 m : tête courte, cornes, bras minuscules ----
-ESP['carnotaure']=dict(g=1.75,long=8.4,axe=[(-5.05,2.78,.015,.02,.02),(-4.15,2.70,.080,.105,.10),(-3.15,2.63,.165,.215,.205),(-2.15,2.585,.285,.340,.335),(-1.25,2.57,.385,.440,.520),(-.42,2.59,.440,.462,.680),(.30,2.60,.472,.430,.770),(.95,2.575,.500,.410,.815),(1.47,2.62,.480,.420,.775),(1.90,2.78,.410,.415,.620),(2.20,3.01,.330,.350,.470),(2.44,3.26,.280,.295,.375),(2.68,3.455,.240,.240,.318)],
- tete=((2.70,3.50),-13,(.050,-.150),15),kt=1.15,
- crane=[(-.08,.01,.195,.20,.205),(.05,.05,.248,.232,.225),(.18,.072,.248,.236,.205),(.31,.060,.205,.224,.185),(.44,.032,.175,.206,.175),(.56,.002,.154,.186,.165),(.65,-.028,.116,.138,.140),(.705,-.052,.058,.070,.085)],
- mach=[(-.03,.170,.060,.105),(.09,.205,.062,.115),(.22,.176,.055,.098),(.36,.146,.050,.086),(.49,.122,.048,.076),(.585,.092,.042,.062),(.630,.048,.026,.038)],
- reliefs=[('masseter','crane',.08,[(-.03,.09,.13,.09,.12,.12),(.08,.03,.20,.085,.125,.125),(.13,-.09,.19,.055,.075,.075)]),('arcade','crane',.055,[(.10,.268,.155,.040,.042,.042),(.21,.280,.180,.046,.040,.040),(.33,.235,.150,.035,.032,.032)]),('nez','crane',.05,[(.36,.232,.045,.036,.030,.030),(.48,.195,.044,.034,.028,.028),(.59,.150,.036,.028,.024,.024)])],
- cornes=[([(.165,.255,.155),(.185,.345,.225),(.215,.425,.300)],[.070,.050,.016])],
- gorge=((2.28,2.76,.27),(2.58,3.16,.225)),patte=[(.03,2.50,.310),(.62,1.80,.415),(-.18,.90,.340),(.155,.165,.340)],ep=(1.16,1.36,1.32),pied=.58,rp=.145,
- bras=dict(p=[(1.70,2.20,.335),(1.60,2.03,.392),(1.63,1.935,.392)],ep=[(-.25,.32,-.06)],r=.052,doigts=[([(0,0,0),(.03,-.045,-.012),(.045,-.075,-.012)],[.030,.021,.016],.035),([(0,0,0),(.045,-.035,.010),(.068,-.066,.014)],[.030,.020,.016],.035)]),
- oeil=(.225,.175,.200,.036),narine=(.62,.045,.118,.020),dent=.105,nd=12)
+ESP['carnotaure'] = dict(
+    g=1.75,
+    long=8.4,
+    axe=[
+        (-5.05, 2.78, 0.015, 0.02, 0.02),
+        (-4.15, 2.70, 0.080, 0.105, 0.10),
+        (-3.15, 2.63, 0.165, 0.215, 0.205),
+        (-2.15, 2.585, 0.285, 0.340, 0.335),
+        (-1.25, 2.57, 0.385, 0.440, 0.520),
+        (-0.42, 2.59, 0.440, 0.462, 0.680),
+        (0.30, 2.60, 0.472, 0.430, 0.770),
+        (0.95, 2.575, 0.500, 0.410, 0.815),
+        (1.47, 2.62, 0.480, 0.420, 0.775),
+        (1.90, 2.78, 0.410, 0.415, 0.620),
+        (2.20, 3.01, 0.330, 0.350, 0.470),
+        (2.44, 3.26, 0.280, 0.295, 0.375),
+        (2.68, 3.455, 0.240, 0.240, 0.318),
+    ],
+    tete=((2.70, 3.50), -13, (0.050, -0.150), 15),
+    kt=1.15,
+    crane=[
+        (-0.08, 0.01, 0.195, 0.20, 0.205),
+        (0.05, 0.05, 0.248, 0.232, 0.225),
+        (0.18, 0.072, 0.248, 0.236, 0.205),
+        (0.31, 0.060, 0.205, 0.224, 0.185),
+        (0.44, 0.032, 0.175, 0.206, 0.175),
+        (0.56, 0.002, 0.154, 0.186, 0.165),
+        (0.65, -0.028, 0.116, 0.138, 0.140),
+        (0.705, -0.052, 0.058, 0.070, 0.085),
+    ],
+    mach=[
+        (-0.03, 0.170, 0.060, 0.105),
+        (0.09, 0.205, 0.062, 0.115),
+        (0.22, 0.176, 0.055, 0.098),
+        (0.36, 0.146, 0.050, 0.086),
+        (0.49, 0.122, 0.048, 0.076),
+        (0.585, 0.092, 0.042, 0.062),
+        (0.630, 0.048, 0.026, 0.038),
+    ],
+    reliefs=[
+        (
+            'masseter',
+            'crane',
+            0.08,
+            [
+                (-0.03, 0.09, 0.13, 0.09, 0.12, 0.12),
+                (0.08, 0.03, 0.20, 0.085, 0.125, 0.125),
+                (0.13, -0.09, 0.19, 0.055, 0.075, 0.075),
+            ],
+        ),
+        (
+            'arcade',
+            'crane',
+            0.055,
+            [
+                (0.10, 0.268, 0.155, 0.040, 0.042, 0.042),
+                (0.21, 0.280, 0.180, 0.046, 0.040, 0.040),
+                (0.33, 0.235, 0.150, 0.035, 0.032, 0.032),
+            ],
+        ),
+        (
+            'nez',
+            'crane',
+            0.05,
+            [
+                (0.36, 0.232, 0.045, 0.036, 0.030, 0.030),
+                (0.48, 0.195, 0.044, 0.034, 0.028, 0.028),
+                (0.59, 0.150, 0.036, 0.028, 0.024, 0.024),
+            ],
+        ),
+    ],
+    cornes=[([(0.165, 0.255, 0.155), (0.185, 0.345, 0.225), (0.215, 0.425, 0.300)], [0.070, 0.050, 0.016])],
+    gorge=((2.28, 2.76, 0.27), (2.58, 3.16, 0.225)),
+    patte=[(0.03, 2.50, 0.310), (0.62, 1.80, 0.415), (-0.18, 0.90, 0.340), (0.155, 0.165, 0.340)],
+    ep=(1.16, 1.36, 1.32),
+    pied=0.58,
+    rp=0.145,
+    bras=dict(
+        p=[(1.70, 2.20, 0.335), (1.60, 2.03, 0.392), (1.63, 1.935, 0.392)],
+        ep=[(-0.25, 0.32, -0.06)],
+        r=0.052,
+        doigts=[
+            ([(0, 0, 0), (0.03, -0.045, -0.012), (0.045, -0.075, -0.012)], [0.030, 0.021, 0.016], 0.035),
+            ([(0, 0, 0), (0.045, -0.035, 0.010), (0.068, -0.066, 0.014)], [0.030, 0.020, 0.016], 0.035),
+        ],
+    ),
+    oeil=(0.225, 0.175, 0.200, 0.036),
+    narine=(0.62, 0.045, 0.118, 0.020),
+    dent=0.105,
+    nd=12,
+)
 # ---- Spinosaure, 14 m : museau de crocodile, voile, queue en rame ----
-ESP['spinosaure']=dict(g=2.5,long=14.2,axe=[(-8.1,2.34,.02,.05,.05),(-7.2,2.33,.07,.33,.25),(-6.1,2.32,.11,.60,.42),(-4.9,2.33,.17,.68,.50),(-3.7,2.37,.28,.60,.56),(-2.6,2.44,.42,.56,.66),(-1.5,2.51,.56,.56,.84),(-.4,2.55,.66,.55,.99),(.6,2.55,.73,.53,1.06),(1.6,2.55,.76,.54,1.08),(2.45,2.63,.70,.55,1.00),(3.10,2.84,.57,.52,.78),(3.62,3.17,.46,.46,.58),(4.08,3.53,.385,.40,.46),(4.52,3.84,.34,.36,.38)],
- voile=[(-2.7,3.02,.045,.10,.25),(-2.0,3.25,.060,.42,.50),(-1.1,3.58,.075,.82,.80),(-.1,3.80,.085,1.06,1.0),(.8,3.82,.085,1.04,1.0),(1.6,3.62,.075,.78,.80),(2.25,3.32,.060,.36,.50),(2.65,3.12,.045,.10,.25)],
- tete=((4.56,3.86),-11,(.09,-.185),13),kt=1.25,
- crane=[(-.13,.01,.245,.245,.25),(.08,.05,.310,.290,.275),(.28,.06,.295,.270,.235),(.50,.035,.215,.215,.185),(.76,.01,.155,.170,.150),(1.02,.0,.130,.150,.138),(1.27,-.01,.122,.138,.132),(1.47,-.022,.138,.146,.142),(1.62,-.045,.108,.112,.122),(1.70,-.07,.050,.055,.070)],
- mach=[(-.05,.215,.080,.135),(.14,.255,.080,.150),(.38,.195,.066,.128),(.70,.128,.056,.100),(1.02,.100,.052,.088),(1.30,.112,.056,.088),(1.45,.082,.046,.068),(1.51,.040,.026,.038)],
- reliefs=[('masseter','crane',.11,[(-.05,.11,.165,.12,.16,.16),(.12,.03,.245,.11,.16,.16),(.20,-.12,.235,.075,.10,.10)]),('arcade','crane',.07,[(.17,.315,.180,.045,.050,.050),(.31,.325,.215,.055,.048,.048),(.45,.265,.175,.042,.038,.038)]),('crete','crane',.06,[(.36,.300,.0,.030,.070,.06),(.50,.300,.0,.034,.110,.08),(.66,.225,.0,.026,.060,.05)])],
- gorge=((3.72,2.92,.33),(4.32,3.42,.285)),patte=[(-.05,2.36,.50),(.62,1.66,.68),(-.20,.86,.56),(.17,.20,.56)],ep=(1.18,1.50,1.55),pied=.78,rp=.145,
- bras=dict(p=[(2.62,2.12,.56),(2.28,1.56,.76),(2.78,1.16,.72)],ep=[(-.50,.36,-.12)],r=.138,doigts=[([(0,0,0),(.16,-.13,-.06),(.28,-.30,-.09)],[.080,.058,.050],.36),([(0,0,0),(.21,-.11,0.),(.38,-.27,.01)],[.080,.056,.048],.28),([(0,0,0),(.16,-.15,.07),(.29,-.31,.10)],[.074,.050,.042],.24)]),
- oeil=(.335,.215,.240,.046),narine=(.82,.115,.085,.020),dent=.125,nd=19)
+ESP['spinosaure'] = dict(
+    g=2.5,
+    long=14.2,
+    axe=[
+        (-8.1, 2.34, 0.02, 0.05, 0.05),
+        (-7.2, 2.33, 0.07, 0.33, 0.25),
+        (-6.1, 2.32, 0.11, 0.60, 0.42),
+        (-4.9, 2.33, 0.17, 0.68, 0.50),
+        (-3.7, 2.37, 0.28, 0.60, 0.56),
+        (-2.6, 2.44, 0.42, 0.56, 0.66),
+        (-1.5, 2.51, 0.56, 0.56, 0.84),
+        (-0.4, 2.55, 0.66, 0.55, 0.99),
+        (0.6, 2.55, 0.73, 0.53, 1.06),
+        (1.6, 2.55, 0.76, 0.54, 1.08),
+        (2.45, 2.63, 0.70, 0.55, 1.00),
+        (3.10, 2.84, 0.57, 0.52, 0.78),
+        (3.62, 3.17, 0.46, 0.46, 0.58),
+        (4.08, 3.53, 0.385, 0.40, 0.46),
+        (4.52, 3.84, 0.34, 0.36, 0.38),
+    ],
+    voile=[
+        (-2.7, 3.02, 0.045, 0.10, 0.25),
+        (-2.0, 3.25, 0.060, 0.42, 0.50),
+        (-1.1, 3.58, 0.075, 0.82, 0.80),
+        (-0.1, 3.80, 0.085, 1.06, 1.0),
+        (0.8, 3.82, 0.085, 1.04, 1.0),
+        (1.6, 3.62, 0.075, 0.78, 0.80),
+        (2.25, 3.32, 0.060, 0.36, 0.50),
+        (2.65, 3.12, 0.045, 0.10, 0.25),
+    ],
+    tete=((4.56, 3.86), -11, (0.09, -0.185), 13),
+    kt=1.25,
+    crane=[
+        (-0.13, 0.01, 0.245, 0.245, 0.25),
+        (0.08, 0.05, 0.310, 0.290, 0.275),
+        (0.28, 0.06, 0.295, 0.270, 0.235),
+        (0.50, 0.035, 0.215, 0.215, 0.185),
+        (0.76, 0.01, 0.155, 0.170, 0.150),
+        (1.02, 0.0, 0.130, 0.150, 0.138),
+        (1.27, -0.01, 0.122, 0.138, 0.132),
+        (1.47, -0.022, 0.138, 0.146, 0.142),
+        (1.62, -0.045, 0.108, 0.112, 0.122),
+        (1.70, -0.07, 0.050, 0.055, 0.070),
+    ],
+    mach=[
+        (-0.05, 0.215, 0.080, 0.135),
+        (0.14, 0.255, 0.080, 0.150),
+        (0.38, 0.195, 0.066, 0.128),
+        (0.70, 0.128, 0.056, 0.100),
+        (1.02, 0.100, 0.052, 0.088),
+        (1.30, 0.112, 0.056, 0.088),
+        (1.45, 0.082, 0.046, 0.068),
+        (1.51, 0.040, 0.026, 0.038),
+    ],
+    reliefs=[
+        (
+            'masseter',
+            'crane',
+            0.11,
+            [
+                (-0.05, 0.11, 0.165, 0.12, 0.16, 0.16),
+                (0.12, 0.03, 0.245, 0.11, 0.16, 0.16),
+                (0.20, -0.12, 0.235, 0.075, 0.10, 0.10),
+            ],
+        ),
+        (
+            'arcade',
+            'crane',
+            0.07,
+            [
+                (0.17, 0.315, 0.180, 0.045, 0.050, 0.050),
+                (0.31, 0.325, 0.215, 0.055, 0.048, 0.048),
+                (0.45, 0.265, 0.175, 0.042, 0.038, 0.038),
+            ],
+        ),
+        (
+            'crete',
+            'crane',
+            0.06,
+            [
+                (0.36, 0.300, 0.0, 0.030, 0.070, 0.06),
+                (0.50, 0.300, 0.0, 0.034, 0.110, 0.08),
+                (0.66, 0.225, 0.0, 0.026, 0.060, 0.05),
+            ],
+        ),
+    ],
+    gorge=((3.72, 2.92, 0.33), (4.32, 3.42, 0.285)),
+    patte=[(-0.05, 2.36, 0.50), (0.62, 1.66, 0.68), (-0.20, 0.86, 0.56), (0.17, 0.20, 0.56)],
+    ep=(1.18, 1.50, 1.55),
+    pied=0.78,
+    rp=0.145,
+    bras=dict(
+        p=[(2.62, 2.12, 0.56), (2.28, 1.56, 0.76), (2.78, 1.16, 0.72)],
+        ep=[(-0.50, 0.36, -0.12)],
+        r=0.138,
+        doigts=[
+            ([(0, 0, 0), (0.16, -0.13, -0.06), (0.28, -0.30, -0.09)], [0.080, 0.058, 0.050], 0.36),
+            ([(0, 0, 0), (0.21, -0.11, 0.0), (0.38, -0.27, 0.01)], [0.080, 0.056, 0.048], 0.28),
+            ([(0, 0, 0), (0.16, -0.15, 0.07), (0.29, -0.31, 0.10)], [0.074, 0.050, 0.042], 0.24),
+        ],
+    ),
+    oeil=(0.335, 0.215, 0.240, 0.046),
+    narine=(0.82, 0.115, 0.085, 0.020),
+    dent=0.125,
+    nd=19,
+)
