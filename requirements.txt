@@ -1,0 +1,9 @@
+# Seulement pour resculpter les dinosaures ou lancer les essais : le jeu n'en a pas besoin.
+numpy
+scipy
+numba
+scikit-image
+fast-simplification
+xatlas
+pillow
+playwright
