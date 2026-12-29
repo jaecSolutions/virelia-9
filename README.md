@@ -117,9 +117,10 @@ Noms des espèces : `raptor`, `trex`, `juvenile`, `carnotaure`, `spinosaure`, `s
 ## Essais
 
 ```sh
+pip install -r atelier/requirements.txt
 playwright install chromium
-python3 essais/codex.py            # chaque fragment du codex se débloque-t-il ?
-python3 essais/robots.py           # des robots jouent, pour mesurer la difficulté de chaque section
+python3 essais/codex.py                 # chaque fragment du codex se débloque-t-il ?
+python3 essais/robots.py                # des robots jouent, pour mesurer la difficulté de chaque section
 python3 atelier/vues.py vue.png trex    # photos d'un modèle, de profil et de face
 ```
 
