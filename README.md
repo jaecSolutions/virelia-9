@@ -92,7 +92,7 @@ Quelques réglages faciles à changer :
 Les modèles sont sculptés par des scripts Python, dans `atelier/`. Les proportions des prédateurs au sol sont dans `ESP` (`theropodes.py`), celles du sauropode et du quetzalcoatlus dans `autres.py`, et les couleurs de peau dans `ROBE` (`cuire.py`).
 
 ```sh
-pip install -r requirements.txt
+pip install -r atelier/requirements.txt
 python3 atelier/argile.py forme.png raptor    # aperçu rapide de la forme, sans peau
 python3 atelier/cuire.py raptor               # refait les trois fichiers dans betes/, de 20 s à 3 min par espèce
 ```
