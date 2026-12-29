@@ -2,7 +2,7 @@
 {
   "name": "virelia-9",
   "compatibility_date": "2026-12-17",
-  // Seuls index.html, js/ et betes/ vont sur le site : le reste du dépôt (atelier, essais, README, historique Git) reste privé.
+  // Seuls index.html, js/ et betes/ vont sur le site : le reste du dépôt (atelier, essais, README) n'y est pas servi.
   // Pour ajouter un dossier au site, l'écrire avant « dist » dans cette commande.
   "build": { "command": "mkdir -p dist && cp -R index.html js betes dist" },
   "assets": { "directory": "dist" },

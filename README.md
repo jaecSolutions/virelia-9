@@ -4,7 +4,7 @@ Jeu de survie en première personne, jouable dans le navigateur. On traverse une
 
 **Jouer : https://virelia9.jaec.ca**
 
-Ce dépôt contient le prototype de la première zone, **Fog Valley**.
+Ce dépôt contient le prototype de la première zone, **Fog Valley**. Il est libre, sous licence MIT.
 
 - **Un pistolet de détresse** : près d'un prédateur, la fusée le fait fuir. Loin de soi, elle l'attire et fait diversion.
 - **Sept espèces** : raptors en meute, T-Rex adulte et juvénile, carnotaure, spinosaure dans sa rivière, quetzalcoatlus dans le ciel et troupeau de sauropodes.
@@ -80,6 +80,21 @@ Du JavaScript en modules, sans étape de compilation. Le décor et les sons sont
 | `sons.js` | Cris, pas, vent, rivière et tension, tous synthétisés |
 | `outils.js`, `three.js` | Petites fonctions de calcul, version de Three.js |
 
+Les noms sont en français, et les plus fréquents sont courts :
+
+| Nom | Sens |
+|---|---|
+| `J` | La partie : tout l'état partagé. Aussi accessible dans la console du navigateur, sous `__jeu` |
+| `P` | Le joueur (`J.joueur`) |
+| `A`, `r`, `b` | Un animal, un raptor, le corps animé d'une bête |
+| `U` | Les valeurs communes à tous les shaders |
+| `dt` | Le temps écoulé depuis l'image précédente, en secondes |
+| `maj(dt)` | La mise à jour, appelée à chaque image |
+| `passe(etat)` | Le changement d'état d'un animal |
+| `dJ` | La distance d'un animal au joueur, en mètres |
+| `cap` | L'angle vers lequel on regarde, en radians |
+| `borne`, `mel`, `doux`, `vers` | Limiter, mélanger, lisser, approcher peu à peu (`outils.js`) |
+
 Quelques réglages faciles à changer :
 
 - la vitesse et le bruit du joueur : `maj`, dans `js/joueur.js` ;
@@ -109,3 +124,15 @@ python3 atelier/vues.py vue.png trex    # photos d'un modèle, de profil et de f
 ```
 
 Sur une machine sans carte graphique, ajouter `SANS_GPU=1` devant la commande.
+
+## Contribuer
+
+Les idées, les bogues et les demandes de fusion sont les bienvenus. Avant de proposer un changement :
+
+1. Mettre le code en forme : `npx prettier --write js essais index.html`, et `black -l 120 -S atelier essais` pour le Python.
+2. Lancer les deux essais ci-dessus. Un joueur prudent devrait finir presque toutes ses parties, un joueur qui court tout droit presque aucune.
+3. Essayer le jeu sur une vraie carte graphique : certains défauts d'affichage ne se voient pas sans elle.
+
+## Licence
+
+[MIT](LICENSE), pour le code comme pour les dinosaures, les sons et les textes. On peut copier, modifier et vendre le jeu, à condition de garder la mention du droit d'auteur. Les formules et bibliothèques empruntées sont dans [CREDITS.md](CREDITS.md).

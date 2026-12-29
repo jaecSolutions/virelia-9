@@ -1,71 +1,929 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<head>
-<meta charset="utf-8">
-<title>Virelia-9 : Fog Valley</title>
-<meta name="claude:search" content="Virelia-9, prototype d'un jeu de survie en première personne dans le navigateur. Le joueur traverse une vallée brumeuse à la tombée de la nuit, sans arme mortelle, avec un pistolet de détresse et un scanner qui remplit un codex sur les dinosaures, en évitant des raptors, un spinosaure, un T-Rex et son juvénile, un carnotaure et un quetzalcoatlus. Ambiance réaliste, brouillard, yeux qui brillent et dinosaures sculptés pour le jeu.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin>
-<style>
-:root{color-scheme:dark;--os:#ece7da;--gris:#b3b8b2;--feu:#ff7038;--ambre:#ffc061;--nuit:#0b1011}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#1b2324;color:var(--os);font:500 16px/1.5 Barlow,"Segoe UI",sans-serif;overflow:hidden}
-canvas{touch-action:none;position:fixed;inset:0;width:100%;height:100%;display:block;outline:0}
-h1,h2,b,.t{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
-button{font:600 19px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--os);background:rgba(11,16,17,.62);border:1px solid rgba(236,231,218,.30);border-radius:3px;padding:0 22px;min-height:46px;cursor:pointer}
-button:hover{background:rgba(11,16,17,.85);border-color:var(--os)}button:focus-visible,input:focus-visible{outline:2px solid var(--ambre);outline-offset:2px}
-button.p{background:var(--feu);border-color:var(--feu);color:#1a0b04;font-weight:700}button.p:hover{background:#ff854f}
-.ecran{position:fixed;inset:0;display:none;padding:clamp(20px,5vw,64px);overflow:auto}.ecran.on{display:flex}
-#titre{flex-direction:column;justify-content:flex-end;gap:22px;background:linear-gradient(90deg,rgba(9,14,15,.80),rgba(9,14,15,.30) 52%,transparent 78%),linear-gradient(0deg,rgba(9,14,15,.72),transparent 46%)}
-#titre h1{font-size:clamp(60px,11vw,148px);line-height:.86;margin:0;font-weight:700;letter-spacing:-.01em}#titre h1 span{display:block;font-size:.30em;font-weight:500;color:var(--gris);line-height:1.25;letter-spacing:0}
-#titre p{margin:0;max-width:50ch;color:#d5d6cc}.rang{display:flex;flex-wrap:wrap;gap:10px}
-.touches{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0;padding:0;list-style:none;color:var(--gris);font-size:15px}kbd{font:600 14px/1 "Barlow Condensed",sans-serif;color:var(--os);border:1px solid rgba(236,231,218,.42);border-radius:3px;padding:3px 7px;margin-right:6px;display:inline-block}
-.tactile{display:none}@media(hover:none) and (pointer:coarse){#titre .tactile{display:block;color:var(--ambre)}.touches{display:none}}
-#charge{position:fixed;inset:0;background:#1b2324;display:grid;place-content:center;gap:16px;text-align:center;transition:opacity .9s;z-index:9}#charge .t{font-size:clamp(44px,8vw,92px);font-weight:700;line-height:1}#charge i{display:block;width:min(320px,70vw);height:3px;background:rgba(236,231,218,.16);margin:auto}#charge i::after{content:"";display:block;height:100%;width:var(--k,0%);background:var(--feu);transition:width .3s}
-#hud{position:fixed;inset:0;pointer-events:none;display:none;text-shadow:0 1px 3px rgba(0,0,0,.75)}#hud.on{display:block}
-#annonce{position:absolute;left:50%;top:15%;transform:translateX(-50%);width:min(620px,88vw);text-align:center;font:600 clamp(20px,2.3vw,28px)/1.2 "Barlow Condensed",sans-serif;opacity:0;transition:opacity .25s}#annonce.on{opacity:1}#annonce.vue,#annonce.mal{color:#ff8f6a}#annonce.ouie{color:var(--ambre)}
-#zone{position:absolute;left:50%;top:27%;transform:translateX(-50%);width:min(640px,88vw);text-align:center;opacity:0;transition:opacity 1s}#zone.on{opacity:1}#zone b{display:block;font-size:clamp(38px,5vw,66px);line-height:1;font-weight:700}#zone span{color:#dcdccf;font-size:18px}
-#sous{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);display:grid;gap:3px;justify-items:center;font-size:17px;color:#e4e2d6}#sous span{background:rgba(8,12,13,.55);padding:2px 11px;border-radius:2px;transition:opacity .4s}
-#point{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:rgba(236,231,218,.62)}
-#bas{position:absolute;inset:auto clamp(16px,2.6vw,34px) clamp(14px,2.4vw,28px);display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
-#gps{font:600 17px/1.15 "Barlow Condensed",sans-serif;display:flex;align-items:center;gap:11px;color:#cfe0cf;min-width:150px}#gps svg{width:34px;height:34px;flex:none}#gps small{display:block;font:500 14px/1.2 Barlow,sans-serif;color:var(--gris)}
-#bruit{text-align:center;font:600 17px/1 "Barlow Condensed",sans-serif}#bruit svg{display:block;width:210px;height:44px;margin:0 auto 5px}#fus{display:flex;gap:7px;justify-content:flex-end;min-width:150px}#fus i{width:9px;height:27px;border-radius:2px 2px 1px 1px;background:linear-gradient(#ffd9a8 0 18%,var(--feu) 18%);box-shadow:0 0 9px rgba(255,112,56,.55)}#fus i.v{background:rgba(236,231,218,.17);box-shadow:none}
-#souffle{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:3px;width:150px;background:rgba(236,231,218,.14);opacity:0;transition:opacity .3s}#souffle u{display:block;height:100%;background:var(--os)}
-#pause,#fin{align-items:center;justify-content:center;background:rgba(9,14,15,.66)}.boite{width:min(560px,100%);display:grid;gap:18px}.boite h2{font-size:clamp(44px,6vw,72px);line-height:.95;margin:0;font-weight:700}.boite p{margin:0;color:#dcdccf}
-.regl{display:grid;gap:12px}.regl label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;gap:14px}input[type=range]{width:100%;accent-color:var(--feu);height:28px}input[type=checkbox]{width:22px;height:22px;accent-color:var(--feu)}
-dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 18px;margin:0}dl div{display:grid}dt{order:2;color:var(--gris);font-size:15px;line-height:1.25}dd{margin:0;font:700 40px/1 "Barlow Condensed",sans-serif}
-#codex{padding:0;background:linear-gradient(90deg,rgba(6,9,10,.93) 0 250px,rgba(6,9,10,.40) 330px,transparent 44%),linear-gradient(270deg,rgba(6,9,10,.94) 0 360px,rgba(6,9,10,.40) 450px,transparent 56%);overflow:hidden}
-#codex.on{display:grid;grid-template:minmax(0,1fr) auto/286px minmax(0,1fr) minmax(330px,400px)}
-#cx-g{grid-row:1/3;display:flex;flex-direction:column;gap:18px;padding:30px 14px 26px 30px;min-height:0}#cx-g h2{font-size:62px;line-height:.9;margin:0;font-weight:700}#cx-n{color:var(--gris);font-size:15px}
-.barre{height:3px;background:rgba(236,231,218,.16)}.barre u{display:block;height:100%;width:0;background:var(--ambre)}
-#cx-l{display:flex;flex-direction:column;gap:2px;overflow:auto;flex:1 1 auto;min-height:0}#cx-l button{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:none;border:0;border-left:3px solid transparent;border-radius:0;padding:0 10px 0 9px;min-height:46px;font-size:20px}#cx-l button:focus-visible{outline-offset:-3px}#cx-l button:hover{background:rgba(236,231,218,.07)}#cx-l .ici{background:rgba(236,231,218,.11);border-left-color:var(--o)}#cx-l .inconnu .nm{color:#8d938e;font-weight:500}#cx-l .q{font:500 14px/1 Barlow,sans-serif;color:var(--gris)}
-.yeux{width:26px;height:10px;background:radial-gradient(circle at 5px 5px,#fff 0 1px,var(--o) 1.6px 3px,transparent 4.4px),radial-gradient(circle at 21px 5px,#fff 0 1px,var(--o) 1.6px 3px,transparent 4.4px);filter:drop-shadow(0 0 4px var(--o))}
-.neuf{color:var(--ambre)!important;font:600 14px/1 Barlow,sans-serif}
-#cx-p{grid-column:3;grid-row:1/3;overflow:auto;padding:30px 30px 26px 14px;min-height:0}#cx-t{font-size:clamp(44px,4.6vw,66px);line-height:.95;margin:0;font-weight:700;overflow-wrap:anywhere}#cx-m{color:var(--gris);margin:6px 0 20px;font-size:16px}
-#cx-f{list-style:none;margin:0;padding:0;display:grid;gap:10px}#cx-f li{padding:13px 16px 14px;background:rgba(236,231,218,.075);border-radius:3px}#cx-f h3{font:600 21px/1.15 "Barlow Condensed",sans-serif;margin:0 0 4px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;color:var(--ambre)}#cx-f p{margin:0;font-size:16px;line-height:1.48;color:#dfddd0}#cx-f .clos{background:repeating-linear-gradient(-45deg,rgba(236,231,218,.055) 0 5px,transparent 5px 11px)}#cx-f .clos h3{color:#9aa09b}#cx-f .clos p{color:#aeb3ad}#cx-f .marcus{background:none;padding:12px 16px}#cx-f .marcus p{font-size:19px;line-height:1.4;color:var(--os)}cite{display:block;margin-top:6px;font-style:normal;color:var(--gris);font-size:15px}
-#cx-b{grid-column:2;grid-row:2;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 12px 28px}#cx-b button{min-height:44px;padding:0 16px;font-size:18px}
-[data-codex]{display:inline-flex;align-items:center;gap:9px}[data-codex] .nb{color:var(--gris);font-weight:500}
-#scan{position:absolute;inset:0;opacity:0;transition:opacity .15s}#scan.on{opacity:1}#sc-b{position:absolute;left:0;top:0;--t:60px;color:#8ff5df}#sc-b i{position:absolute;width:calc(var(--t)*.42);height:calc(var(--t)*.42);border:2px solid currentColor}#sc-b i:nth-child(1){left:calc(var(--t)*-1);top:calc(var(--t)*-1);border-width:2px 0 0 2px}#sc-b i:nth-child(2){right:calc(var(--t)*-1);top:calc(var(--t)*-1);border-width:2px 2px 0 0}#sc-b i:nth-child(3){left:calc(var(--t)*-1);bottom:calc(var(--t)*-1);border-width:0 0 2px 2px}#sc-b i:nth-child(4){right:calc(var(--t)*-1);bottom:calc(var(--t)*-1);border-width:0 2px 2px 0}#scan[data-t=vide] #sc-b,#scan[data-t=vide] .barre{visibility:hidden}#scan[data-t=su] #sc-b{color:#9fb0ab}
-#sc-f{position:absolute;left:0;top:0;width:min(340px,80vw);text-align:center;display:grid;gap:5px;color:#c9fff2}#sc-f b{font-size:22px;line-height:1.1;font-weight:600}#sc-f span{font-size:15px;color:#a9d6cb}#sc-f u{background:#3dffd2}#scan[data-t=su] .barre{visibility:hidden}
-#fragment{position:absolute;right:clamp(16px,2.6vw,34px);top:clamp(16px,2.6vw,30px);display:grid;grid-template-columns:auto auto;gap:3px 20px;padding:13px 18px 14px;background:rgba(6,9,10,.78);border-top:3px solid var(--o);opacity:0;transform:translateX(24px);transition:opacity .3s,transform .3s}#fragment.on{opacity:1;transform:none}#fragment span{color:var(--gris);font-size:14px}#fragment b{font-size:25px;line-height:1.05;font-weight:700}#fragment em{grid-column:1;font-style:normal;color:var(--ambre);font-size:16px}#fr-c{grid-column:2;grid-row:2;align-self:end;text-align:right}
-@media(max-width:980px){#codex{background:linear-gradient(0deg,rgba(6,9,10,.95) 0 40%,rgba(6,9,10,.25) 60%,transparent 72%),linear-gradient(180deg,rgba(6,9,10,.88) 0 90px,transparent 190px)}#codex.on{grid-template:auto minmax(120px,1fr) auto minmax(0,46%)/minmax(0,1fr)}#cx-g{grid-row:1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 16px;padding:16px 16px 0}#cx-g h2{font-size:38px}#cx-g .etat{grid-column:2}#b-retour{grid-column:3;grid-row:1;min-height:44px;padding:0 16px}#cx-l{grid-column:1/-1;grid-row:2;flex-direction:row;gap:4px;padding-bottom:6px;scroll-snap-type:x proximity}#cx-l button{flex:none;border-left:0;border-bottom:3px solid transparent;font-size:18px;scroll-snap-align:start;min-height:44px}#cx-l .ici{border-bottom-color:var(--o)}#cx-b{grid-column:1;grid-row:3;padding:0 12px 10px}#cx-p{grid-column:1;grid-row:4;padding:4px 16px 20px}#cx-t{font-size:40px}#cx-m{margin:2px 0 12px}}
-@media(max-width:700px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}#bruit svg{width:130px}#gps,#fus{min-width:0}.regl label{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
-</head>
-<body>
-<canvas id="c" tabindex="0" aria-label="Vue en première personne de Fog Valley"></canvas>
-<div id="charge"><div class="t">Virelia-9</div><i></i><div id="etape">La brume se lève</div></div>
-<section id="titre" class="ecran"><h1>Virelia-9<span>Fog Valley, prototype</span></h1><p>Traverse la vallée jusqu’au poste de recherche. Tu n’as qu’un pistolet de détresse : près d’eux, la fusée les fait fuir. Loin de toi, elle les attire. Scanne-les pour remplir le codex et apprendre leurs failles.</p><div class="rang"><button class="p" id="b-jouer">Jouer</button><button id="b-reprendre" hidden>Reprendre</button><button id="b-codex" data-codex>Codex</button><button id="b-plein" hidden>Plein écran</button></div><p class="tactile">Pour jouer, il faut un clavier et une souris, ou une manette. Le codex se consulte aussi au doigt.</p><ul class="touches"><li><kbd>W A S D</kbd>Marcher</li><li><kbd>Maj</kbd>Courir</li><li><kbd>C</kbd>S’accroupir</li><li><kbd>Clic</kbd>Tirer une fusée</li><li><kbd>Clic droit</kbd>ou <kbd>E</kbd>Scanner</li><li><kbd>Échap</kbd>Pause</li><li>Une manette fonctionne aussi. Le son aide beaucoup.</li></ul></section>
-<div id="hud"><div id="annonce" role="status"></div><div id="zone"><b></b><span></span></div><div id="sous"></div><div id="point"></div><div id="scan" data-t="vide"><div id="sc-b"><i></i><i></i><i></i><i></i></div><div id="sc-f"><b id="sc-n"></b><div class="barre"><u id="sc-p"></u></div><span id="sc-e"></span></div></div><div id="fragment" role="status"><span>Codex mis à jour</span><b id="fr-n"></b><span id="fr-c"></span><em id="fr-t"></em></div><div id="bas"><div id="gps"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="rgba(8,12,13,.5)" stroke="#9fb5a4" stroke-width="1.5"/><path id="fleche" d="M20 6l7 20-7-5-7 5z" fill="#cfe0cf"/></svg><div><span id="g-d"></span><small id="g-t">Poste de recherche</small></div></div><div id="bruit"><svg viewBox="0 0 210 44" aria-hidden="true"><g id="arcs" fill="none" stroke-linecap="round" stroke-width="3"></g></svg><span id="b-t"></span></div><div id="fus" role="img"></div></div><div id="souffle"><u></u></div></div>
-<section id="pause" class="ecran"><div class="boite"><h2>Pause</h2><div class="regl"><label>Sensibilité de la souris<input type="range" id="r-sens" min="0.3" max="2.5" step="0.05"></label><label>Volume<input type="range" id="r-vol" min="0" max="1" step="0.02"></label><label>Sous-titres des cris<input type="checkbox" id="r-sous"></label></div><div class="rang"><button class="p" id="b-suite">Continuer</button><button id="b-codex2" data-codex>Codex</button><button id="b-point">Dernier point de reprise</button><button id="b-menu">Menu</button></div></div></section>
-<section id="fin" class="ecran"><div class="boite"><h2 id="f-t"></h2><p id="f-p"></p><dl id="f-s"></dl><div class="rang"><button class="p" id="b-encore"></button><button id="b-debut">Recommencer au début</button><button id="b-menu2">Menu</button></div></div></section>
-<section id="codex" class="ecran" aria-label="Codex"><div id="cx-g"><h2>Codex</h2><div class="etat"><div id="cx-n"></div><div class="barre"><u id="cx-j"></u></div></div><nav id="cx-l" aria-label="Espèces"></nav><button id="b-retour">Retour</button></div><div id="cx-b"></div><div id="cx-p" tabindex="0"><h2 id="cx-t"></h2><p id="cx-m"></p><ol id="cx-f"></ol></div></section>
-<script>
-const rate = () => { if (window.pret) return; let gl; try { gl = document.createElement('canvas').getContext('webgl2'); } catch { } document.getElementById('etape').textContent = gl ? 'Le jeu n’a pas pu se charger. Recharge la page.' : 'Ce navigateur n’affiche pas la 3D (WebGL 2). Essaie Chrome, Edge, Firefox ou Safari à jour.'; };
-addEventListener('error', rate); addEventListener('unhandledrejection', rate);
-</script>
-<script type="module" src="js/jeu.js" onerror="rate()"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>Virelia-9 : Fog Valley</title>
+    <meta
+      name="claude:search"
+      content="Virelia-9, prototype d'un jeu de survie en première personne dans le navigateur. Le joueur traverse une vallée brumeuse à la tombée de la nuit, sans arme mortelle, avec un pistolet de détresse et un scanner qui remplit un codex sur les dinosaures, en évitant des raptors, un spinosaure, un T-Rex et son juvénile, un carnotaure et un quetzalcoatlus. Ambiance réaliste, brouillard, yeux qui brillent et dinosaures sculptés pour le jeu."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap"
+    />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin />
+    <style>
+      :root {
+        color-scheme: dark;
+        --os: #ece7da;
+        --gris: #b3b8b2;
+        --feu: #ff7038;
+        --ambre: #ffc061;
+        --nuit: #0b1011;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #1b2324;
+        color: var(--os);
+        font:
+          500 16px/1.5 Barlow,
+          'Segoe UI',
+          sans-serif;
+        overflow: hidden;
+      }
+      canvas {
+        touch-action: none;
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        outline: 0;
+      }
+      h1,
+      h2,
+      b,
+      .t {
+        font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+      }
+      button {
+        font:
+          600 19px/1 'Barlow Condensed',
+          'Arial Narrow',
+          sans-serif;
+        color: var(--os);
+        background: rgba(11, 16, 17, 0.62);
+        border: 1px solid rgba(236, 231, 218, 0.3);
+        border-radius: 3px;
+        padding: 0 22px;
+        min-height: 46px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: rgba(11, 16, 17, 0.85);
+        border-color: var(--os);
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--ambre);
+        outline-offset: 2px;
+      }
+      button.p {
+        background: var(--feu);
+        border-color: var(--feu);
+        color: #1a0b04;
+        font-weight: 700;
+      }
+      button.p:hover {
+        background: #ff854f;
+      }
+      .ecran {
+        position: fixed;
+        inset: 0;
+        display: none;
+        padding: clamp(20px, 5vw, 64px);
+        overflow: auto;
+      }
+      .ecran.on {
+        display: flex;
+      }
+      #titre {
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 22px;
+        background:
+          linear-gradient(90deg, rgba(9, 14, 15, 0.8), rgba(9, 14, 15, 0.3) 52%, transparent 78%),
+          linear-gradient(0deg, rgba(9, 14, 15, 0.72), transparent 46%);
+      }
+      #titre h1 {
+        font-size: clamp(60px, 11vw, 148px);
+        line-height: 0.86;
+        margin: 0;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      #titre h1 span {
+        display: block;
+        font-size: 0.3em;
+        font-weight: 500;
+        color: var(--gris);
+        line-height: 1.25;
+        letter-spacing: 0;
+      }
+      #titre p {
+        margin: 0;
+        max-width: 50ch;
+        color: #d5d6cc;
+      }
+      .rang {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .touches {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 22px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        color: var(--gris);
+        font-size: 15px;
+      }
+      kbd {
+        font:
+          600 14px/1 'Barlow Condensed',
+          sans-serif;
+        color: var(--os);
+        border: 1px solid rgba(236, 231, 218, 0.42);
+        border-radius: 3px;
+        padding: 3px 7px;
+        margin-right: 6px;
+        display: inline-block;
+      }
+      .tactile {
+        display: none;
+      }
+      @media (hover: none) and (pointer: coarse) {
+        #titre .tactile {
+          display: block;
+          color: var(--ambre);
+        }
+        .touches {
+          display: none;
+        }
+      }
+      #charge {
+        position: fixed;
+        inset: 0;
+        background: #1b2324;
+        display: grid;
+        place-content: center;
+        gap: 16px;
+        text-align: center;
+        transition: opacity 0.9s;
+        z-index: 9;
+      }
+      #charge .t {
+        font-size: clamp(44px, 8vw, 92px);
+        font-weight: 700;
+        line-height: 1;
+      }
+      #charge i {
+        display: block;
+        width: min(320px, 70vw);
+        height: 3px;
+        background: rgba(236, 231, 218, 0.16);
+        margin: auto;
+      }
+      #charge i::after {
+        content: '';
+        display: block;
+        height: 100%;
+        width: var(--k, 0%);
+        background: var(--feu);
+        transition: width 0.3s;
+      }
+      #hud {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        display: none;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+      }
+      #hud.on {
+        display: block;
+      }
+      #annonce {
+        position: absolute;
+        left: 50%;
+        top: 15%;
+        transform: translateX(-50%);
+        width: min(620px, 88vw);
+        text-align: center;
+        font:
+          600 clamp(20px, 2.3vw, 28px)/1.2 'Barlow Condensed',
+          sans-serif;
+        opacity: 0;
+        transition: opacity 0.25s;
+      }
+      #annonce.on {
+        opacity: 1;
+      }
+      #annonce.vue,
+      #annonce.mal {
+        color: #ff8f6a;
+      }
+      #annonce.ouie {
+        color: var(--ambre);
+      }
+      #zone {
+        position: absolute;
+        left: 50%;
+        top: 27%;
+        transform: translateX(-50%);
+        width: min(640px, 88vw);
+        text-align: center;
+        opacity: 0;
+        transition: opacity 1s;
+      }
+      #zone.on {
+        opacity: 1;
+      }
+      #zone b {
+        display: block;
+        font-size: clamp(38px, 5vw, 66px);
+        line-height: 1;
+        font-weight: 700;
+      }
+      #zone span {
+        color: #dcdccf;
+        font-size: 18px;
+      }
+      #sous {
+        position: absolute;
+        left: 50%;
+        bottom: 17%;
+        transform: translateX(-50%);
+        display: grid;
+        gap: 3px;
+        justify-items: center;
+        font-size: 17px;
+        color: #e4e2d6;
+      }
+      #sous span {
+        background: rgba(8, 12, 13, 0.55);
+        padding: 2px 11px;
+        border-radius: 2px;
+        transition: opacity 0.4s;
+      }
+      #point {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 5px;
+        height: 5px;
+        margin: -2.5px;
+        border-radius: 50%;
+        background: rgba(236, 231, 218, 0.62);
+      }
+      #bas {
+        position: absolute;
+        inset: auto clamp(16px, 2.6vw, 34px) clamp(14px, 2.4vw, 28px);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 20px;
+      }
+      #gps {
+        font:
+          600 17px/1.15 'Barlow Condensed',
+          sans-serif;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        color: #cfe0cf;
+        min-width: 150px;
+      }
+      #gps svg {
+        width: 34px;
+        height: 34px;
+        flex: none;
+      }
+      #gps small {
+        display: block;
+        font:
+          500 14px/1.2 Barlow,
+          sans-serif;
+        color: var(--gris);
+      }
+      #bruit {
+        text-align: center;
+        font:
+          600 17px/1 'Barlow Condensed',
+          sans-serif;
+      }
+      #bruit svg {
+        display: block;
+        width: 210px;
+        height: 44px;
+        margin: 0 auto 5px;
+      }
+      #fus {
+        display: flex;
+        gap: 7px;
+        justify-content: flex-end;
+        min-width: 150px;
+      }
+      #fus i {
+        width: 9px;
+        height: 27px;
+        border-radius: 2px 2px 1px 1px;
+        background: linear-gradient(#ffd9a8 0 18%, var(--feu) 18%);
+        box-shadow: 0 0 9px rgba(255, 112, 56, 0.55);
+      }
+      #fus i.v {
+        background: rgba(236, 231, 218, 0.17);
+        box-shadow: none;
+      }
+      #souffle {
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        transform: translateX(-50%);
+        height: 3px;
+        width: 150px;
+        background: rgba(236, 231, 218, 0.14);
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+      #souffle u {
+        display: block;
+        height: 100%;
+        background: var(--os);
+      }
+      #pause,
+      #fin {
+        align-items: center;
+        justify-content: center;
+        background: rgba(9, 14, 15, 0.66);
+      }
+      .boite {
+        width: min(560px, 100%);
+        display: grid;
+        gap: 18px;
+      }
+      .boite h2 {
+        font-size: clamp(44px, 6vw, 72px);
+        line-height: 0.95;
+        margin: 0;
+        font-weight: 700;
+      }
+      .boite p {
+        margin: 0;
+        color: #dcdccf;
+      }
+      .regl {
+        display: grid;
+        gap: 12px;
+      }
+      .regl label {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+        align-items: center;
+        gap: 14px;
+      }
+      input[type='range'] {
+        width: 100%;
+        accent-color: var(--feu);
+        height: 28px;
+      }
+      input[type='checkbox'] {
+        width: 22px;
+        height: 22px;
+        accent-color: var(--feu);
+      }
+      dl {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px 18px;
+        margin: 0;
+      }
+      dl div {
+        display: grid;
+      }
+      dt {
+        order: 2;
+        color: var(--gris);
+        font-size: 15px;
+        line-height: 1.25;
+      }
+      dd {
+        margin: 0;
+        font:
+          700 40px/1 'Barlow Condensed',
+          sans-serif;
+      }
+      #codex {
+        padding: 0;
+        background:
+          linear-gradient(90deg, rgba(6, 9, 10, 0.93) 0 250px, rgba(6, 9, 10, 0.4) 330px, transparent 44%),
+          linear-gradient(270deg, rgba(6, 9, 10, 0.94) 0 360px, rgba(6, 9, 10, 0.4) 450px, transparent 56%);
+        overflow: hidden;
+      }
+      #codex.on {
+        display: grid;
+        grid-template: minmax(0, 1fr) auto/286px minmax(0, 1fr) minmax(330px, 400px);
+      }
+      #cx-g {
+        grid-row: 1/3;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        padding: 30px 14px 26px 30px;
+        min-height: 0;
+      }
+      #cx-g h2 {
+        font-size: 62px;
+        line-height: 0.9;
+        margin: 0;
+        font-weight: 700;
+      }
+      #cx-n {
+        color: var(--gris);
+        font-size: 15px;
+      }
+      .barre {
+        height: 3px;
+        background: rgba(236, 231, 218, 0.16);
+      }
+      .barre u {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--ambre);
+      }
+      #cx-l {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        overflow: auto;
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+      #cx-l button {
+        display: grid;
+        grid-template-columns: 26px minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+        text-align: left;
+        background: none;
+        border: 0;
+        border-left: 3px solid transparent;
+        border-radius: 0;
+        padding: 0 10px 0 9px;
+        min-height: 46px;
+        font-size: 20px;
+      }
+      #cx-l button:focus-visible {
+        outline-offset: -3px;
+      }
+      #cx-l button:hover {
+        background: rgba(236, 231, 218, 0.07);
+      }
+      #cx-l .ici {
+        background: rgba(236, 231, 218, 0.11);
+        border-left-color: var(--o);
+      }
+      #cx-l .inconnu .nm {
+        color: #8d938e;
+        font-weight: 500;
+      }
+      #cx-l .q {
+        font:
+          500 14px/1 Barlow,
+          sans-serif;
+        color: var(--gris);
+      }
+      .yeux {
+        width: 26px;
+        height: 10px;
+        background:
+          radial-gradient(circle at 5px 5px, #fff 0 1px, var(--o) 1.6px 3px, transparent 4.4px),
+          radial-gradient(circle at 21px 5px, #fff 0 1px, var(--o) 1.6px 3px, transparent 4.4px);
+        filter: drop-shadow(0 0 4px var(--o));
+      }
+      .neuf {
+        color: var(--ambre) !important;
+        font:
+          600 14px/1 Barlow,
+          sans-serif;
+      }
+      #cx-p {
+        grid-column: 3;
+        grid-row: 1/3;
+        overflow: auto;
+        padding: 30px 30px 26px 14px;
+        min-height: 0;
+      }
+      #cx-t {
+        font-size: clamp(44px, 4.6vw, 66px);
+        line-height: 0.95;
+        margin: 0;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+      }
+      #cx-m {
+        color: var(--gris);
+        margin: 6px 0 20px;
+        font-size: 16px;
+      }
+      #cx-f {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 10px;
+      }
+      #cx-f li {
+        padding: 13px 16px 14px;
+        background: rgba(236, 231, 218, 0.075);
+        border-radius: 3px;
+      }
+      #cx-f h3 {
+        font:
+          600 21px/1.15 'Barlow Condensed',
+          sans-serif;
+        margin: 0 0 4px;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10px;
+        color: var(--ambre);
+      }
+      #cx-f p {
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.48;
+        color: #dfddd0;
+      }
+      #cx-f .clos {
+        background: repeating-linear-gradient(-45deg, rgba(236, 231, 218, 0.055) 0 5px, transparent 5px 11px);
+      }
+      #cx-f .clos h3 {
+        color: #9aa09b;
+      }
+      #cx-f .clos p {
+        color: #aeb3ad;
+      }
+      #cx-f .marcus {
+        background: none;
+        padding: 12px 16px;
+      }
+      #cx-f .marcus p {
+        font-size: 19px;
+        line-height: 1.4;
+        color: var(--os);
+      }
+      cite {
+        display: block;
+        margin-top: 6px;
+        font-style: normal;
+        color: var(--gris);
+        font-size: 15px;
+      }
+      #cx-b {
+        grid-column: 2;
+        grid-row: 2;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        padding: 0 12px 28px;
+      }
+      #cx-b button {
+        min-height: 44px;
+        padding: 0 16px;
+        font-size: 18px;
+      }
+      [data-codex] {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+      }
+      [data-codex] .nb {
+        color: var(--gris);
+        font-weight: 500;
+      }
+      #scan {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        transition: opacity 0.15s;
+      }
+      #scan.on {
+        opacity: 1;
+      }
+      #sc-b {
+        position: absolute;
+        left: 0;
+        top: 0;
+        --t: 60px;
+        color: #8ff5df;
+      }
+      #sc-b i {
+        position: absolute;
+        width: calc(var(--t) * 0.42);
+        height: calc(var(--t) * 0.42);
+        border: 2px solid currentColor;
+      }
+      #sc-b i:nth-child(1) {
+        left: calc(var(--t) * -1);
+        top: calc(var(--t) * -1);
+        border-width: 2px 0 0 2px;
+      }
+      #sc-b i:nth-child(2) {
+        right: calc(var(--t) * -1);
+        top: calc(var(--t) * -1);
+        border-width: 2px 2px 0 0;
+      }
+      #sc-b i:nth-child(3) {
+        left: calc(var(--t) * -1);
+        bottom: calc(var(--t) * -1);
+        border-width: 0 0 2px 2px;
+      }
+      #sc-b i:nth-child(4) {
+        right: calc(var(--t) * -1);
+        bottom: calc(var(--t) * -1);
+        border-width: 0 2px 2px 0;
+      }
+      #scan[data-t='vide'] #sc-b,
+      #scan[data-t='vide'] .barre {
+        visibility: hidden;
+      }
+      #scan[data-t='su'] #sc-b {
+        color: #9fb0ab;
+      }
+      #sc-f {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: min(340px, 80vw);
+        text-align: center;
+        display: grid;
+        gap: 5px;
+        color: #c9fff2;
+      }
+      #sc-f b {
+        font-size: 22px;
+        line-height: 1.1;
+        font-weight: 600;
+      }
+      #sc-f span {
+        font-size: 15px;
+        color: #a9d6cb;
+      }
+      #sc-f u {
+        background: #3dffd2;
+      }
+      #scan[data-t='su'] .barre {
+        visibility: hidden;
+      }
+      #fragment {
+        position: absolute;
+        right: clamp(16px, 2.6vw, 34px);
+        top: clamp(16px, 2.6vw, 30px);
+        display: grid;
+        grid-template-columns: auto auto;
+        gap: 3px 20px;
+        padding: 13px 18px 14px;
+        background: rgba(6, 9, 10, 0.78);
+        border-top: 3px solid var(--o);
+        opacity: 0;
+        transform: translateX(24px);
+        transition:
+          opacity 0.3s,
+          transform 0.3s;
+      }
+      #fragment.on {
+        opacity: 1;
+        transform: none;
+      }
+      #fragment span {
+        color: var(--gris);
+        font-size: 14px;
+      }
+      #fragment b {
+        font-size: 25px;
+        line-height: 1.05;
+        font-weight: 700;
+      }
+      #fragment em {
+        grid-column: 1;
+        font-style: normal;
+        color: var(--ambre);
+        font-size: 16px;
+      }
+      #fr-c {
+        grid-column: 2;
+        grid-row: 2;
+        align-self: end;
+        text-align: right;
+      }
+      @media (max-width: 980px) {
+        #codex {
+          background:
+            linear-gradient(0deg, rgba(6, 9, 10, 0.95) 0 40%, rgba(6, 9, 10, 0.25) 60%, transparent 72%),
+            linear-gradient(180deg, rgba(6, 9, 10, 0.88) 0 90px, transparent 190px);
+        }
+        #codex.on {
+          grid-template: auto minmax(120px, 1fr) auto minmax(0, 46%) / minmax(0, 1fr);
+        }
+        #cx-g {
+          grid-row: 1;
+          display: grid;
+          grid-template-columns: auto minmax(0, 1fr) auto;
+          align-items: center;
+          gap: 8px 16px;
+          padding: 16px 16px 0;
+        }
+        #cx-g h2 {
+          font-size: 38px;
+        }
+        #cx-g .etat {
+          grid-column: 2;
+        }
+        #b-retour {
+          grid-column: 3;
+          grid-row: 1;
+          min-height: 44px;
+          padding: 0 16px;
+        }
+        #cx-l {
+          grid-column: 1/-1;
+          grid-row: 2;
+          flex-direction: row;
+          gap: 4px;
+          padding-bottom: 6px;
+          scroll-snap-type: x proximity;
+        }
+        #cx-l button {
+          flex: none;
+          border-left: 0;
+          border-bottom: 3px solid transparent;
+          font-size: 18px;
+          scroll-snap-align: start;
+          min-height: 44px;
+        }
+        #cx-l .ici {
+          border-bottom-color: var(--o);
+        }
+        #cx-b {
+          grid-column: 1;
+          grid-row: 3;
+          padding: 0 12px 10px;
+        }
+        #cx-p {
+          grid-column: 1;
+          grid-row: 4;
+          padding: 4px 16px 20px;
+        }
+        #cx-t {
+          font-size: 40px;
+        }
+        #cx-m {
+          margin: 2px 0 12px;
+        }
+      }
+      @media (max-width: 700px) {
+        dl {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        #bruit svg {
+          width: 130px;
+        }
+        #gps,
+        #fus {
+          min-width: 0;
+        }
+        .regl label {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c" tabindex="0" aria-label="Vue en première personne de Fog Valley"></canvas>
+    <div id="charge">
+      <div class="t">Virelia-9</div>
+      <i></i>
+      <div id="etape">La brume se lève</div>
+    </div>
+    <section id="titre" class="ecran">
+      <h1>Virelia-9<span>Fog Valley, prototype</span></h1>
+      <p>
+        Traverse la vallée jusqu’au poste de recherche. Tu n’as qu’un pistolet de détresse : près d’eux, la fusée les
+        fait fuir. Loin de toi, elle les attire. Scanne-les pour remplir le codex et apprendre leurs failles.
+      </p>
+      <div class="rang">
+        <button class="p" id="b-jouer">Jouer</button><button id="b-reprendre" hidden>Reprendre</button
+        ><button id="b-codex" data-codex>Codex</button><button id="b-plein" hidden>Plein écran</button>
+      </div>
+      <p class="tactile">
+        Pour jouer, il faut un clavier et une souris, ou une manette. Le codex se consulte aussi au doigt.
+      </p>
+      <ul class="touches">
+        <li><kbd>W A S D</kbd>Marcher</li>
+        <li><kbd>Maj</kbd>Courir</li>
+        <li><kbd>C</kbd>S’accroupir</li>
+        <li><kbd>Clic</kbd>Tirer une fusée</li>
+        <li><kbd>Clic droit</kbd>ou <kbd>E</kbd>Scanner</li>
+        <li><kbd>Échap</kbd>Pause</li>
+        <li>Une manette fonctionne aussi. Le son aide beaucoup.</li>
+      </ul>
+    </section>
+    <div id="hud">
+      <div id="annonce" role="status"></div>
+      <div id="zone"><b></b><span></span></div>
+      <div id="sous"></div>
+      <div id="point"></div>
+      <div id="scan" data-t="vide">
+        <div id="sc-b"><i></i><i></i><i></i><i></i></div>
+        <div id="sc-f">
+          <b id="sc-n"></b>
+          <div class="barre"><u id="sc-p"></u></div>
+          <span id="sc-e"></span>
+        </div>
+      </div>
+      <div id="fragment" role="status">
+        <span>Codex mis à jour</span><b id="fr-n"></b><span id="fr-c"></span><em id="fr-t"></em>
+      </div>
+      <div id="bas">
+        <div id="gps">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="18" fill="rgba(8,12,13,.5)" stroke="#9fb5a4" stroke-width="1.5" />
+            <path id="fleche" d="M20 6l7 20-7-5-7 5z" fill="#cfe0cf" />
+          </svg>
+          <div><span id="g-d"></span><small id="g-t">Poste de recherche</small></div>
+        </div>
+        <div id="bruit">
+          <svg viewBox="0 0 210 44" aria-hidden="true">
+            <g id="arcs" fill="none" stroke-linecap="round" stroke-width="3"></g></svg
+          ><span id="b-t"></span>
+        </div>
+        <div id="fus" role="img"></div>
+      </div>
+      <div id="souffle"><u></u></div>
+    </div>
+    <section id="pause" class="ecran">
+      <div class="boite">
+        <h2>Pause</h2>
+        <div class="regl">
+          <label>Sensibilité de la souris<input type="range" id="r-sens" min="0.3" max="2.5" step="0.05" /></label
+          ><label>Volume<input type="range" id="r-vol" min="0" max="1" step="0.02" /></label
+          ><label>Sous-titres des cris<input type="checkbox" id="r-sous" /></label>
+        </div>
+        <div class="rang">
+          <button class="p" id="b-suite">Continuer</button><button id="b-codex2" data-codex>Codex</button
+          ><button id="b-point">Dernier point de reprise</button><button id="b-menu">Menu</button>
+        </div>
+      </div>
+    </section>
+    <section id="fin" class="ecran">
+      <div class="boite">
+        <h2 id="f-t"></h2>
+        <p id="f-p"></p>
+        <dl id="f-s"></dl>
+        <div class="rang">
+          <button class="p" id="b-encore"></button><button id="b-debut">Recommencer au début</button
+          ><button id="b-menu2">Menu</button>
+        </div>
+      </div>
+    </section>
+    <section id="codex" class="ecran" aria-label="Codex">
+      <div id="cx-g">
+        <h2>Codex</h2>
+        <div class="etat">
+          <div id="cx-n"></div>
+          <div class="barre"><u id="cx-j"></u></div>
+        </div>
+        <nav id="cx-l" aria-label="Espèces"></nav>
+        <button id="b-retour">Retour</button>
+      </div>
+      <div id="cx-b"></div>
+      <div id="cx-p" tabindex="0">
+        <h2 id="cx-t"></h2>
+        <p id="cx-m"></p>
+        <ol id="cx-f"></ol>
+      </div>
+    </section>
+    <script>
+      const rate = () => {
+        if (window.pret) return;
+        let gl;
+        try {
+          gl = document.createElement('canvas').getContext('webgl2');
+        } catch {}
+        document.getElementById('etape').textContent = gl
+          ? 'Le jeu n’a pas pu se charger. Recharge la page.'
+          : 'Ce navigateur n’affiche pas la 3D (WebGL 2). Essaie Chrome, Edge, Firefox ou Safari à jour.';
+      };
+      addEventListener('error', rate);
+      addEventListener('unhandledrejection', rate);
+    </script>
+    <script type="module" src="js/jeu.js" onerror="rate()"></script>
+  </body>
 </html>
